@@ -1,10 +1,717 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>アプリ</title>
-<style>body{margin:0;background:#f6f2ea;color:#1d1a16;font:17px/1.7 "Hiragino Mincho ProN",serif}main{max-width:520px;margin:0 auto;padding:48px 22px}a{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid #d9d1c3;color:inherit;text-decoration:none}img{width:56px;height:56px;border-radius:13px}span small{display:block;color:#6b645a;font-size:14px}</style></head>
-<body><main>
-<a href="sake/"><img src="sake/icon.png" alt=""><span>さけマップ<small>飲んだお酒のラベルで埋まる日本地図</small></span></a>
-<a href="sake/map/"><img src="sake/icon.png" alt=""><span>日本酒 都道府県制覇マップ<small>飲んだ県をタップして、画像でシェア</small></span></a>
-<a href="clozee/"><img src="clozee/icon.png" alt=""><span>Clozee<small>置いて撮るだけで、服を採寸</small></span></a>
-<a href="clozee/size/"><img src="clozee/icon.png" alt=""><span>古着のサイズ判定<small>出品文を貼るだけで、手持ちの1着とのcm差</small></span></a>
-<a href="tokyo/"><img src="tokyo/icon.png" alt=""><span>TOKYO PULSE<small>今日の東京のイベントを地図で</small></span></a>
-</main></body></html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>アプリ｜さけマップ・Clozee・TOKYO PULSE</title>
+<meta name="claude:search" content="個人開発のiPhoneアプリ3本（さけマップ、Clozee、TOKYO PULSE）を紹介するポートフォリオサイト。ドット絵のキャラクターが画面を漂い、アプリごとに背景と雰囲気が切り替わる。各アプリのスクリーンショットとApp Storeへのリンクがある。">
+<meta name="description" content="さけマップ・Clozee・TOKYO PULSEの3つのiPhoneアプリ。いずれも無料です。">
+<meta property="og:title" content="アプリ一覧">
+<meta property="og:description" content="さけマップ・Clozee・TOKYO PULSE">
+<meta property="og:image" content="https://qrbathbomb-sketch.github.io/apps/sake/2_map.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="sake/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#ffffff;--ink:#111111;--dim:#6b6b6b;--line:rgba(0,0,0,.12);--acc:#111111;--accInk:#ffffff;
+  --sans:"Zen Kaku Gothic New",-apple-system,"Hiragino Sans",sans-serif;
+  
+  --latin:var(--sans);
+  --gut:max(clamp(16px,5vw,64px),env(safe-area-inset-left),env(safe-area-inset-right));--L:clamp(24px,3.6vw,44px);
+}
+body[data-theme="sake"]{--bg:#16224a;--ink:#f3f1ec;--dim:#b8c0da;--line:rgba(255,255,255,.16);--acc:#f4c6d4;--accInk:#16224a}
+body[data-theme="clozee"]{--bg:#eceff5;--ink:#141821;--dim:#5d6575;--line:rgba(20,24,33,.12);--acc:#141821;--accInk:#fff}
+body[data-theme="tokyo"]{--bg:#050913;--ink:#fff;--dim:#a9aec0;--line:rgba(255,255,255,.14);--acc:#beff30;--accInk:#050913}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 var(--sans);transition:background-color .9s ease,color .9s ease;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+img{display:block;max-width:100%}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:2}
+
+/* ---------- top bar ---------- */
+.bar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) var(--gut) 14px;font:500 13px/1 var(--latin);letter-spacing:.02em;pointer-events:none}
+.bar>*{pointer-events:auto}
+.bar::before{content:"";position:absolute;inset:0 0 -18px;z-index:-1;background:linear-gradient(var(--bg) 55%,transparent);transition:background .9s;opacity:var(--barO,0)}
+body.scrolled{--barO:1}
+.mark{display:flex;align-items:center;gap:8px;text-decoration:none}
+.mark i{width:8px;height:8px;border-radius:50%;background:var(--ink);transition:background .9s}
+.idx{display:flex;gap:2px}
+.idx a{display:grid;place-items:center;height:32px;padding:0 10px;text-decoration:none;color:var(--dim);transition:color .4s;font-size:13px}
+.idx a.on{color:var(--ink);text-decoration:underline;text-underline-offset:6px}
+
+/* ---------- hero ---------- */
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:110px var(--gut) 70px;max-width:1240px;margin:0 auto}
+.lines{list-style:none;margin:0;padding:0;counter-reset:n}
+.lines li{border-top:1px solid var(--line)}
+.lines li:last-child{border-bottom:1px solid var(--line)}
+.lines a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(12px,2.4vw,28px);padding:clamp(14px,2.6vh,26px) 0;text-decoration:none;position:relative;overflow:hidden}
+.lines a::before{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleY(0);transform-origin:bottom;transition:transform .55s cubic-bezier(.7,0,.2,1);z-index:-1}
+.lines img{width:clamp(48px,8.5vw,92px);height:clamp(48px,8.5vw,92px);border-radius:22.5%;box-shadow:0 10px 26px -12px rgba(0,0,0,.45);transition:transform .6s cubic-bezier(.2,.9,.2,1.2)}
+.lines .t{font:700 var(--L)/1.25 var(--sans);text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:.01em}
+.lines .t small{display:block;font:500 13px/1.4 var(--latin);letter-spacing:.04em;color:var(--dim);margin-bottom:6px;}
+@media (hover:hover){
+  .lines a:hover::before{transform:scaleY(1)}
+  .lines a:hover{color:var(--bg)}
+  .lines a:hover small{color:inherit;opacity:.6}
+  .lines a:hover img{transform:rotate(-8deg) scale(1.08)}
+}
+.hero .note{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:clamp(22px,4vh,40px);color:var(--dim);font-size:13px}
+
+/* hero grid + tako stage */
+.hero{overflow-x:clip}
+.hgrid{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(20px,4vw,60px);align-items:center}
+.hstage{position:relative;container-type:inline-size;aspect-ratio:1;width:100%;max-width:460px;justify-self:center}
+.orbit{position:absolute;inset:0;animation:spin 28s linear infinite}
+.orbit a{position:absolute;left:50%;top:50%;width:clamp(44px,5vw,60px);height:clamp(44px,5vw,60px);margin:calc(var(--L)/-2);transform:rotate(var(--a)) translateY(-38cqw);opacity:0;transition:opacity .8s}
+.orbit a img{width:100%;height:100%;border-radius:22.5%;box-shadow:0 10px 24px -10px rgba(0,0,0,.45);animation:spin 28s linear infinite reverse;transform:rotate(calc(-1 * var(--a)))}
+body.ready .orbit a{opacity:1}
+body.ready .orbit a:nth-child(2){transition-delay:.15s}body.ready .orbit a:nth-child(3){transition-delay:.3s}
+
+@keyframes spin{to{rotate:360deg}}
+#pal{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
+#swarm{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:14}
+body:not(.ready) .rise{animation-play-state:paused}
+
+/* nakama */
+.nakama{margin-top:70px}
+.nk{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:8px;margin-top:14px}
+@media (max-width:600px){.nk{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.nk button{appearance:none;background:none;border:0;padding:6px;border-radius:12px;cursor:pointer;transition:transform .2s}
+.nk button:active{transform:scale(.92)}
+.nk button:focus-visible{outline:2px solid var(--ink)}
+.nk canvas{display:block;width:100%;max-width:40px;margin:0 auto;aspect-ratio:1;image-rendering:pixelated}
+
+
+/* load-in */
+.rise{opacity:0;transform:translateY(24px);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.lines li:nth-child(1) .rise{animation-delay:.08s}.lines li:nth-child(2) .rise{animation-delay:.18s}.lines li:nth-child(3) .rise{animation-delay:.28s}
+
+/* ---------- chapters ---------- */
+
+
+
+
+
+
+/* reveal on scroll */
+.rv{opacity:0;transform:translateY(30px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}
+
+
+/* ---------- chapters ---------- */
+.ch{max-width:1240px;margin:0 auto;padding:clamp(88px,12vh,140px) var(--gut) clamp(64px,10vh,110px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"intro shots" "detail shots";column-gap:clamp(32px,6vw,90px);align-items:start}
+.intro{grid-area:intro}.shotwrap{grid-area:shots;position:relative;min-width:0}.detail{grid-area:detail;max-width:34em}
+.name{display:flex;align-items:center;gap:14px;margin:0 0 22px}
+.name img{width:56px;height:56px;border-radius:22.5%;box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
+.name h2{margin:0;font:700 16px/1.3 var(--sans)}
+.name p{margin:0;font-size:13px;color:var(--dim)}
+.lead{font:700 var(--L)/1.3 var(--sans);letter-spacing:-.01em;font-feature-settings:"palt" 1;margin:0 0 24px}
+.get{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:360px;min-height:54px;padding:0 20px;border-radius:14px;background:var(--acc);color:var(--accInk);text-decoration:none;font-weight:700;font-size:16px;transition:transform .2s}
+.get svg{width:20px;height:20px;flex:none}
+.get small{font-size:13px;font-weight:500;opacity:.7}
+.get:active{transform:scale(.98)}
+@media (hover:hover){.get:hover{transform:translateY(-1px)}}
+.try{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:360px;min-height:50px;margin-top:10px;padding:0 20px;border-radius:14px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;transition:transform .2s}
+.try small{font-size:13px;font-weight:500;opacity:.65}
+.try:active{transform:scale(.98)}
+@media (hover:hover){.try:hover{transform:translateY(-1px)}}
+.alt{display:block;font-size:13px;color:var(--dim);margin-top:12px}
+.shots{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 0 8px;outline:none}
+.shots::-webkit-scrollbar{display:none}
+.shots figure{flex:none;width:min(74vw,290px);margin:0;scroll-snap-align:start}
+.shots img{width:100%;aspect-ratio:414/900;object-fit:cover;border-radius:24px;box-shadow:0 0 0 1px var(--line),0 24px 48px -30px rgba(0,0,0,.6)}
+.shots figcaption{font-size:13px;color:var(--dim);margin-top:10px}
+.arrows{display:flex;gap:8px;margin-top:6px}
+.arrows button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);font:500 16px/1 var(--sans);cursor:pointer}
+.arrows button:focus-visible,.shots:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.sub,.why p{word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:pretty}
+.sub{color:var(--dim);margin:0 0 28px}
+.why{margin:0 0 24px}
+.why .wl{font-size:13px;color:var(--dim);margin:0 0 8px}
+.why p{margin:0 0 .9em;font-size:16px;line-height:1.95}
+.why .vt{writing-mode:vertical-rl;-webkit-writing-mode:vertical-rl;inline-size:20em;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;font-feature-settings:"vpal"}
+.why .vt p{margin:0;margin-block-end:1.6em;font-size:17px;line-height:2.1;letter-spacing:.08em}
+.why .vt p:last-child{margin-block-end:0}
+.why .vt:focus-visible{outline:2px solid var(--ink);outline-offset:6px}
+.more{font-size:13px;color:var(--dim);margin:0}
+.more a{color:var(--ink)}
+.more span{margin:0 .5em;opacity:.5}
+.h1:focus{outline:none}
+.h1{font:700 var(--L)/1.3 var(--sans);letter-spacing:-.01em;font-feature-settings:"palt" 1;margin:0 0 clamp(24px,4vh,40px)}
+.mark canvas{width:24px;height:24px;image-rendering:pixelated}
+.mark i{display:none}
+@media (max-width:860px){
+  .ch{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "shots" "detail";padding-top:92px}
+  .shotwrap{margin:36px calc(-1 * var(--gut)) 36px}
+  .shots{padding-left:var(--gut);padding-right:var(--gut);scroll-padding-left:var(--gut)}
+  .arrows{display:none}
+  .get,.try{max-width:none}
+  .idx a{padding:0 6px;font-size:13px}
+  .mark span{display:none}
+}
+
+/* ---------- inapp tip ---------- */
+.tip{max-width:1240px;margin:0 auto;padding:0 var(--gut)}
+.tip p{margin:0;border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:13px;color:var(--dim);line-height:1.7}
+.tip button{font:inherit;color:var(--ink);background:none;border:0;padding:4px 0;text-decoration:underline;cursor:pointer}
+
+/* ---------- footer ---------- */
+footer{max-width:1240px;margin:0 auto;padding:90px var(--gut) calc(130px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.ft{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+.ft h3{font:700 var(--L)/1.3 var(--sans);margin:0 0 14px}
+.ft p{color:var(--dim);margin:0;font-size:16px}
+.ft ul{list-style:none;margin:0;padding:0}
+.ft li a{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;font-size:16px}
+.ft li a span{font:500 13px/1 var(--latin);color:var(--dim);letter-spacing:.1em}
+.ft .lbl{font:500 13px/1 var(--latin);letter-spacing:.02em;color:var(--dim);margin-bottom:6px;}
+.copy{margin-top:60px;display:flex;justify-content:space-between;font:500 13px/1.6 var(--latin);letter-spacing:.02em;color:var(--dim);flex-wrap:wrap;gap:10px}
+
+/* ---------- dock (sticky CTA) ---------- */
+.dock{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;transform:translate(-50%,140%);transition:transform .6s cubic-bezier(.2,.9,.2,1);display:flex;align-items:center;gap:12px;padding:8px 8px 8px 10px;border-radius:99px;background:rgba(20,20,20,.72);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);color:#fff;box-shadow:0 18px 40px -16px rgba(0,0,0,.6);width:min(calc(100% - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)),420px)}
+.dock.show{transform:translate(-50%,0)}
+.dock img{width:40px;height:40px;border-radius:22.5%}
+.dock .dn{flex:1;min-width:0;font-size:13px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock .dn small{display:block;font-weight:400;font-size:13px;opacity:.65}
+.dock a.dg{background:#fff;color:#111;text-decoration:none;font-weight:700;font-size:13px;padding:11px 18px;border-radius:99px;white-space:nowrap}
+body[data-theme="tokyo"] .dock a.dg{background:#beff30}
+body[data-theme="sake"] .dock a.dg{background:#f4c6d4;color:#16224a}
+
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  .ft{grid-template-columns:minmax(0,1fr)}
+  .hgrid{grid-template-columns:1fr}
+  .hstage{order:-1;max-width:220px;margin:-28px auto 0}
+  .hero{padding-top:84px}
+}
+.dock .up{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;text-decoration:none;font-size:15px;border:1px solid rgba(255,255,255,.28)}
+#totop{position:fixed;right:max(24px,env(safe-area-inset-right));bottom:24px;z-index:30;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);text-decoration:none;font-size:17px;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+body.deep #totop{opacity:1;visibility:visible}
+@media (min-width:861px){.dock{display:none}}
+@media (max-width:860px){#totop{right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px}body.dockon #totop{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rise,.rv{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body data-theme="hero">
+<canvas id="fx" aria-hidden="true"></canvas>
+<canvas id="pal" aria-hidden="true"></canvas>
+<canvas id="swarm" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="mark" href="#top"><canvas id="logo" width="32" height="32" aria-hidden="true"></canvas><span>アプリ</span></a>
+  <nav class="idx" aria-label="アプリ">
+    <a href="#sake" data-for="sake">さけマップ</a><a href="#clozee" data-for="clozee">Clozee</a><a href="#tokyo" data-for="tokyo">TOKYO PULSE</a>
+  </nav>
+</header>
+
+<div class="wrap">
+
+<section class="hero" id="top" data-theme="hero">
+  <div class="hgrid">
+  <div class="htext">
+  <h1 class="h1 rise" id="heroTitle" tabindex="-1">暮らしの<wbr>小さな<wbr>不便から、<br>iPhoneアプリを<wbr>作っています。</h1>
+  <ul class="lines">
+    <li><a href="#sake"><img class="rise" src="sake/icon.png" alt=""><span class="t rise"><small>さけマップ</small>飲んだ<wbr>お酒の<wbr>ラベルで<br>埋まる日本地図</span></a></li>
+    <li><a href="#clozee"><img class="rise" src="clozee/icon.png" alt=""><span class="t rise"><small>Clozee</small>置いて<wbr>撮るだけで、<br>服を採寸</span></a></li>
+    <li><a href="#tokyo"><img class="rise" src="tokyo/icon.jpg" alt=""><span class="t rise"><small>TOKYO PULSE</small>今日の東京の<br>イベントを<wbr>地図で</span></a></li>
+  </ul>
+  </div>
+  <div class="hstage" id="slot" aria-hidden="true">
+    <div class="orbit">
+      <a href="#sake" tabindex="-1" style="--a:0deg"><img src="sake/icon.png" alt=""></a>
+      <a href="#clozee" tabindex="-1" style="--a:120deg"><img src="clozee/icon.png" alt=""></a>
+      <a href="#tokyo" tabindex="-1" style="--a:240deg"><img src="tokyo/icon.jpg" alt=""></a>
+    </div>
+  </div>
+  </div>
+  <div class="note rise"><span>いずれも<wbr>無料です。<wbr>企画から<wbr>開発、<wbr>運営まで<wbr>私が<wbr>手が<wbr>けています。</span></div>
+</section>
+
+<div class="tip" data-inapp hidden><p>TikTokや<wbr>Instagramの<wbr>中だと、<wbr>App Storeが<wbr>開かないことがあります。<wbr>右上の<wbr>「…」から<wbr>「ブラウザで<wbr>開く」を<wbr>選ぶか、<button id="copy" type="button">この<wbr>ページの<wbr>URLを<wbr>コピー</button>して<wbr>Safariに<wbr>貼り付けてください。</p></div>
+
+<section class="ch" id="sake" data-theme="sake" data-app="さけマップ" data-icon="sake/icon.png" data-store="6837936887">
+  <div class="intro">
+    <div class="name rv"><img src="sake/icon.png" alt=""><div><h2>さけマップ</h2><p>日本酒・焼酎の<wbr>記録</p></div></div>
+    <p class="lead rv d1">飲んだ<wbr>お酒の<wbr>ラベルで、<br>日本地図を<wbr>埋めていく。</p>
+    <a class="get rv d2" href="https://apps.apple.com/jp/app/id6837936887"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg><span>App Storeで<wbr>見る</span><small>無料</small></a>
+    <a class="try rv d2" href="sake/try/">ブラウザで<wbr>雰囲気を<wbr>試す<small>写真で県が埋まる</small></a>
+    <a class="alt" data-ios-only hidden href="itms-apps://apps.apple.com/app/id6837936887">開かない<wbr>ときは、<wbr>こちらから<wbr>App Storeへ</a>
+  </div>
+  <div class="shotwrap rv">
+    <div class="shots" tabindex="0" role="region" aria-label="さけマップの画面">
+      <figure><img src="sake/2_map.jpg" alt="地図で振り返る"><figcaption>地図で振り返る</figcaption></figure>
+      <figure><img src="sake/3_camera.jpg" alt="ラベルを撮る" loading="lazy"><figcaption>ラベルを撮る</figcaption></figure>
+      <figure><img src="sake/4_log.jpg" alt="飲んだお酒の一覧" loading="lazy"><figcaption>飲んだ<wbr>お酒の<wbr>一覧</figcaption></figure>
+      <figure><img src="sake/5_detail.jpg" alt="銘柄の詳細" loading="lazy"><figcaption>銘柄の詳細</figcaption></figure>
+    </div>
+    <div class="arrows"><button type="button" data-dir="-1" aria-label="前の画面">←</button><button type="button" data-dir="1" aria-label="次の画面">→</button></div>
+  </div>
+  <div class="detail">
+    <p class="sub rv">ラベルを<wbr>撮るだけで、<wbr>銘柄・蔵元・産地を<wbr>読み取って<wbr>記録します。<wbr>飲んだ<wbr>県が、<wbr>その<wbr>お酒の<wbr>ラベル写真で<wbr>一県ずつ<wbr>埋まっていきます。<wbr>記録は<wbr>iCloudに<wbr>保存され、<wbr>写真が<wbr>外部の<wbr>サーバーに<wbr>送られる<wbr>ことは<wbr>ありません。</p>
+    <div class="why rv"><p class="wl" id="sake-why">つくった理由</p><div class="vt" tabindex="0" role="region" aria-labelledby="sake-why"><p>日本酒も<wbr>焼酎も<wbr>好きなのですが、<wbr>何を<wbr>飲んだのかを<wbr>後から<wbr>思い出せない<wbr>ことが<wbr>よく<wbr>ありました。</p><p>ラベルを<wbr>撮っておくだけで<wbr>記録が<wbr>残り、<wbr>それが<wbr>日本地図として<wbr>少しずつ<wbr>埋まっていけば、<wbr>次の<wbr>一本を<wbr>選ぶのも<wbr>楽しくなる。<wbr>そう<wbr>考えて<wbr>作りました。</p></div></div>
+    <p class="more rv"><a href="sake/">アプリの紹介</a></p>
+  </div>
+</section>
+
+<section class="ch" id="clozee" data-theme="clozee" data-app="Clozee" data-icon="clozee/icon.png" data-store="6817004959">
+  <div class="intro">
+    <div class="name rv"><img src="clozee/icon.png" alt=""><div><h2>Clozee</h2><p>服の採寸</p></div></div>
+    <p class="lead rv d1">置いて<wbr>撮るだけで、<br>服を採寸。</p>
+    <a class="get rv d2" href="https://apps.apple.com/jp/app/id6817004959"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg><span>App Storeで<wbr>見る</span><small>無料</small></a>
+    <a class="try rv d2" href="clozee/try/">ブラウザで<wbr>雰囲気を<wbr>試す<small>写真をタップして採寸</small></a>
+    <a class="alt" data-ios-only hidden href="itms-apps://apps.apple.com/app/id6817004959">開かない<wbr>ときは、<wbr>こちらから<wbr>App Storeへ</a>
+  </div>
+  <div class="shotwrap rv">
+    <div class="shots" tabindex="0" role="region" aria-label="Clozeeの画面">
+      <figure><img src="clozee/01.jpg" alt="置いて撮るだけで採寸"><figcaption>置いて<wbr>撮るだけで<wbr>採寸</figcaption></figure>
+      <figure><img src="clozee/02.jpg" alt="通販の服と比べる" loading="lazy"><figcaption>通販の<wbr>服と<wbr>比べる</figcaption></figure>
+      <figure><img src="clozee/03.jpg" alt="身近な物を基準に" loading="lazy"><figcaption>身近な<wbr>物を<wbr>基準に</figcaption></figure>
+      <figure><img src="clozee/04.jpg" alt="測った服を一覧に" loading="lazy"><figcaption>測った<wbr>服を<wbr>一覧に</figcaption></figure>
+      <figure><img src="clozee/05.jpg" alt="実寸をいつでも確認" loading="lazy"><figcaption>実寸を<wbr>いつでも<wbr>確認</figcaption></figure>
+    </div>
+    <div class="arrows"><button type="button" data-dir="-1" aria-label="前の画面">←</button><button type="button" data-dir="1" aria-label="次の画面">→</button></div>
+  </div>
+  <div class="detail">
+    <p class="sub rv">服を<wbr>床に<wbr>置いて、<wbr>定規や<wbr>A4用紙、<wbr>お札、<wbr>カードと<wbr>一緒に<wbr>撮るだけで、<wbr>肩幅・身幅・着丈・<wbr>袖丈を<wbr>測ります。<wbr>測った<wbr>数字は、<wbr>通販の<wbr>服と<wbr>比べたり、<wbr>フリマの<wbr>説明文に<wbr>そのまま<wbr>貼ったりできます。</p>
+    <div class="why rv"><p class="wl" id="clozee-why">つくった理由</p><div class="vt" tabindex="0" role="region" aria-labelledby="clozee-why"><p>服を<wbr>一着ずつメジャーで<wbr>測るのは、<wbr>正直なところ<wbr>面倒です。<wbr>それでも、<wbr>買おうと<wbr>している<wbr>服が<wbr>手持ちの<wbr>服と<wbr>比べて<wbr>大きいのか<wbr>小さいのかは<wbr>知りたい。</p><p>置いて<wbr>撮るだけで<wbr>測れて、<wbr>持っている<wbr>服と<wbr>すぐに<wbr>比べられる<wbr>道具が<wbr>ほしくて<wbr>作りました。</p></div></div>
+    <p class="more rv"><a href="clozee/">アプリの紹介</a></p>
+  </div>
+</section>
+
+<section class="ch" id="tokyo" data-theme="tokyo" data-app="TOKYO PULSE" data-icon="tokyo/icon.jpg" data-store="6804466719">
+  <div class="intro">
+    <div class="name rv"><img src="tokyo/icon.jpg" alt=""><div><h2>TOKYO PULSE</h2><p>東京のイベント</p></div></div>
+    <p class="lead rv d1">今日の<wbr>東京の<wbr>イベントを、<br>地図で探す。</p>
+    <a class="get rv d2" href="https://apps.apple.com/jp/app/id6804466719"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg><span>App Storeで<wbr>見る</span><small>無料</small></a>
+    <a class="try rv d2" href="tokyo/try/">ブラウザで<wbr>雰囲気を<wbr>試す<small>いまの東京を地図で</small></a>
+    <a class="alt" data-ios-only hidden href="itms-apps://apps.apple.com/app/id6804466719">開かない<wbr>ときは、<wbr>こちらから<wbr>App Storeへ</a>
+  </div>
+  <div class="shotwrap rv">
+    <div class="shots" tabindex="0" role="region" aria-label="TOKYO PULSEの画面">
+      <figure><img src="tokyo/01-discover.jpg" alt="地図でイベントを探す"><figcaption>地図で<wbr>イベントを<wbr>探す</figcaption></figure>
+      <figure><img src="tokyo/02-pin-zoom.jpg" alt="ピンを拡大" loading="lazy"><figcaption>ピンを拡大</figcaption></figure>
+      <figure><img src="tokyo/03-categories.jpg" alt="気分で選ぶ" loading="lazy"><figcaption>気分で選ぶ</figcaption></figure>
+      <figure><img src="tokyo/05-event-details.jpg" alt="イベントの詳細" loading="lazy"><figcaption>イベントの詳細</figcaption></figure>
+    </div>
+    <div class="arrows"><button type="button" data-dir="-1" aria-label="前の画面">←</button><button type="button" data-dir="1" aria-label="次の画面">→</button></div>
+  </div>
+  <div class="detail">
+    <p class="sub rv">東京23区で<wbr>開催中の<wbr>イベントを、<wbr>地図の<wbr>上の<wbr>ピンで<wbr>探せます。<wbr>区や<wbr>観光協会の<wbr>公式カレンダー、<wbr>自治体の<wbr>オープンデータから<wbr>集めた<wbr>イベントを<wbr>載せています。</p>
+    <div class="why rv"><p class="wl" id="tokyo-why">つくった理由</p><div class="vt" tabindex="0" role="region" aria-labelledby="tokyo-why"><p>外に<wbr>出かけたい<wbr>気持ちは<wbr>あるのに、<wbr>何を<wbr>すればいいのか決まらない。<wbr>そんな<wbr>日を<wbr>なくしたいと<wbr>思いました。</p><p>今日どこで<wbr>何が<wbr>開かれているのかが<wbr>地図で<wbr>分かれば、<wbr>行き先は<wbr>すぐに<wbr>見つかります。<wbr>予定が<wbr>空いた<wbr>日に、<wbr>気軽に<wbr>開いてみてください。</p></div></div>
+    <p class="more rv"><a href="tokyo/">アプリの紹介</a></p>
+  </div>
+</section>
+
+<footer data-theme="hero" id="end">
+  <div class="ft">
+    <div>
+      <p class="lbl">App Storeで<wbr>見る</p>
+      <ul>
+        <li><a href="https://apps.apple.com/jp/app/id6837936887">さけマップ<span>↗</span></a></li>
+        <li><a href="https://apps.apple.com/jp/app/id6817004959">Clozee<span>↗</span></a></li>
+        <li><a href="https://apps.apple.com/jp/app/id6804466719">TOKYO PULSE<span>↗</span></a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="lbl">サポート・プライバシー</p>
+      <ul>
+        <li><a href="https://qrbathbomb-sketch.github.io/sakemap-support/">さけマップの<wbr>サポート<span>↗</span></a></li>
+        <li><a href="https://qrbathbomb-sketch.github.io/sakemap-support/privacy.html">さけマップの<wbr>プライバシーポリシー<span>↗</span></a></li>
+        <li><a href="https://tokyo-pulse-support.qrbathbomb.chatgpt.site/support.html">TOKYO PULSEの<wbr>サポート<span>↗</span></a></li>
+        <li><a href="https://tokyo-pulse-support.qrbathbomb.chatgpt.site/privacy.html">TOKYO PULSEの<wbr>プライバシーポリシー<span>↗</span></a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="nakama">
+    <p class="lbl" style="font:500 13px/1.6 var(--latin);color:var(--dim)">たこくらげ</p>
+    <div class="nk" id="nk"></div>
+  </div>
+  <div class="copy"><span>お酒は<wbr>20歳に<wbr>なってから。</span><span>© 2026</span></div>
+</footer>
+
+</div>
+
+<div class="dock" id="dock" aria-hidden="true">
+  <a class="up" id="dockUp" href="#top" aria-label="ページの先頭へ" tabindex="-1">↑</a>
+  <img id="dockIcon" src="sake/icon.png" alt="">
+  <span class="dn"><span id="dockName">さけマップ</span><small>無料</small></span>
+  <a class="dg" id="dockGet" href="https://apps.apple.com/jp/app/id6837936887" tabindex="-1">App Storeで<wbr>見る</a>
+</div>
+
+<a id="totop" href="#top" aria-label="ページの先頭へ">↑</a>
+
+<script src="inapp.js"></script>
+<script>
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var body = document.body;
+
+  // ?app=clozee でそのアプリへ（TikTokのリンク用）
+  var q = new URLSearchParams(location.search).get('app');
+  if (['sake','clozee','tokyo'].indexOf(q) >= 0 && !location.hash){
+    var root = document.documentElement; root.style.scrollBehavior = 'auto';
+    document.getElementById(q).scrollIntoView();
+    requestAnimationFrame(function(){ root.style.scrollBehavior = ''; });
+  }
+
+  addEventListener('scroll', function(){ body.classList.toggle('scrolled', scrollY > 40); body.classList.toggle('deep', scrollY > innerHeight); }, {passive:true});
+
+  var hasIO = 'IntersectionObserver' in window;
+  if (!hasIO) document.querySelectorAll('.rv').forEach(function(el){ el.classList.add('in'); });
+
+  /* ----- reveal ----- */
+  if (hasIO){
+  var rio = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); rio.unobserve(e.target); } });
+  }, {rootMargin:'0px 0px -10% 0px'});
+  document.querySelectorAll('.rv').forEach(function(el){ rio.observe(el); });
+  }
+
+  /* ----- theme by section ----- */
+  var dock = document.getElementById('dock'), dockGet = document.getElementById('dockGet'), dockUp = document.getElementById('dockUp');
+  var tc = document.querySelector('meta[name=theme-color]');
+  var colors = {hero:'#ffffff', sake:'#16224a', clozee:'#eceff5', tokyo:'#050913'};
+  var current = 'hero';
+  function setTheme(sec){
+    var t = sec.dataset.theme;
+    if (t === current) return;
+    current = t;
+    body.dataset.theme = t;
+    tc.setAttribute('content', colors[t]);
+    document.querySelectorAll('.idx a').forEach(function(a){ a.classList.toggle('on', a.dataset.for === t); });
+    if (sec.dataset.store){
+      document.getElementById('dockIcon').src = sec.dataset.icon;
+      document.getElementById('dockName').textContent = sec.dataset.app;
+      document.getElementById('dockGet').href = 'https://apps.apple.com/jp/app/id' + sec.dataset.store;
+      dock.classList.add('show'); dock.removeAttribute('aria-hidden'); dockGet.removeAttribute('tabindex'); dockUp.removeAttribute('tabindex'); body.classList.add('dockon');
+    } else {
+      if (dock.contains(document.activeElement)) document.getElementById('heroTitle').focus({preventScroll:true}); dock.classList.remove('show'); dock.setAttribute('aria-hidden','true'); dockGet.setAttribute('tabindex','-1'); dockUp.setAttribute('tabindex','-1'); body.classList.remove('dockon');
+    }
+    fx.mode(t); pal.mode(t);
+  }
+  if (hasIO){
+    var tio = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting) setTheme(e.target); });
+    }, {rootMargin:'-50% 0px -50% 0px'});
+    document.querySelectorAll('[data-theme]').forEach(function(s){ if (s !== body) tio.observe(s); });
+  }
+
+  /* ----- screenshots ----- */
+  document.querySelectorAll('.shotwrap').forEach(function(w){
+    var row = w.querySelector('.shots');
+    w.querySelectorAll('.arrows button').forEach(function(bt){
+      bt.addEventListener('click', function(){ var f = row.querySelector('figure'); row.scrollBy({left:(f ? f.offsetWidth + 14 : 300) * +bt.dataset.dir, behavior: reduce ? 'auto' : 'smooth'}); });
+    });
+    row.addEventListener('keydown', function(e){ if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); var f = row.querySelector('figure'); row.scrollBy({left:(f ? f.offsetWidth + 14 : 300) * (e.key === 'ArrowRight' ? 1 : -1), behavior: reduce ? 'auto' : 'smooth'}); } });
+  });
+
+  /* ----- たこくらげ ----- */
+  var TAKO = [
+'................................','................................','................................',
+'...............######...........','............####oooo###.........','..........###ooooooooo##........',
+'.........##oooooooooooo##.......','........##oooooooooooooo##......','........#oooooooooooooooo#......',
+'.......##oooooooooooooooo##.....','.......#oooooooooooooooooo#.....','......##oooooooooooooooooo#.....',
+'......#oooo###oooo###ooooo#.....','......#oooo#o##oo##o##oooo#.....','......#oooo###ooo#####oooo#.....',
+'......#oooo###oooo###ooooo#.....','......#ooooooooooooooooooo#.....','......#oooooooooooooooooo##.....',
+'......##oooooo##ooooooooo#......','.......#oooooo#oo#oooooo##......','.......##ooooo####ooooo##.......',
+'........##ooooooooooo###........','.........##oo#ooo#oo##..........','..........##o##oo#oo#...........',
+'...........#oo#oo#oo##..........','...........#oo#oo#ooo#..........','...........#oo#oo#ooo#..........',
+'...........#oo#oo#ooo#..........','...........##o##o###o#..........','............######.###..........',
+'.............##.##..##..........','................................'];
+  var LOOK = {
+    hero:  {line:'#111111', body:'#ffffff', trail:'#111111'},
+    sake:  {line:'#0f1838', body:'#fdfbf6', trail:'#f6c9d6', glow:'rgba(246,201,214,.55)',
+            add:[[8,17,'#f59bb5'],[9,17,'#f59bb5'],[21,17,'#f59bb5'],[22,17,'#f59bb5'],
+                 [23,23,'#0f1838'],[24,23,'#0f1838'],[25,23,'#0f1838'],[26,23,'#0f1838'],[27,23,'#0f1838'],
+                 [23,24,'#0f1838'],[24,24,'#fdfbf6'],[25,24,'#3d6fd6'],[26,24,'#fdfbf6'],[27,24,'#0f1838'],
+                 [23,25,'#0f1838'],[24,25,'#fdfbf6'],[25,25,'#fdfbf6'],[26,25,'#fdfbf6'],[27,25,'#0f1838'],
+                 [24,26,'#0f1838'],[25,26,'#0f1838'],[26,26,'#0f1838']]},
+    clozee:{line:'#141821', body:'#ffffff', trail:'#3764d2', tape:true},
+    tokyo: {line:'#beff30', body:'#0b1226', trail:'#beff30', glow:'rgba(190,255,48,.9)'}
+  };
+  function cellAt(x, y, blink){
+    var c = TAKO[y][x];
+    if (blink && y >= 12 && y <= 15 && ((x >= 11 && x <= 14) || (x >= 17 && x <= 21))) c = (y === 14 && c === '#') ? '#' : (c === '#' ? 'o' : c);
+    if (blink && y === 14 && ((x >= 11 && x <= 13) || (x >= 18 && x <= 20))) c = '#';
+    return c;
+  }
+  function makeSprite(mode, blink, shown){
+    var L = LOOK[mode] || LOOK.hero, cv = document.createElement('canvas'); cv.width = cv.height = 32;
+    var g = cv.getContext('2d');
+    for (var y = 0; y < 32; y++) for (var x = 0; x < 32; x++){
+      if (shown && !shown[y*32+x]) continue;
+      var c = cellAt(x, y, blink); if (c === '.') continue;
+      g.fillStyle = c === '#' ? L.line : L.body; g.fillRect(x, y, 1, 1);
+    }
+    if (!shown){
+      (L.add || []).forEach(function(a){ g.fillStyle = a[2]; g.fillRect(a[0], a[1], 1, 1); });
+      if (L.tape){
+        for (var tx = 6; tx <= 26; tx++){ g.fillStyle = '#ffd23f'; g.fillRect(tx, 21, 1, 1); if (tx % 2 === 0){ g.fillStyle = '#141821'; g.fillRect(tx, 21, 1, 1); } }
+        for (var ty = 22; ty <= 27; ty++){ g.fillStyle = ty % 2 ? '#ffd23f' : '#141821'; g.fillRect(26, ty, 1, 1); }
+      }
+    }
+    return cv;
+  }
+  var cache = {};
+  function sprite(mode, blink){ var k = mode + (blink ? 'b' : ''); return cache[k] || (cache[k] = makeSprite(mode, blink)); }
+
+  var SHEET = new Image(), CELL = 40, NCH = 22, frames = [];
+  SHEET.onload = function(){
+    NCH = Math.floor(SHEET.width / CELL);
+    for (var i = 0; i < NCH; i++){ var cv = document.createElement('canvas'); cv.width = cv.height = CELL;
+      cv.getContext('2d').drawImage(SHEET, i*CELL, 0, CELL, CELL, 0, 0, CELL, CELL); frames.push(cv); }
+    buildGallery();
+  };
+  SHEET.onerror = function(){ var n = document.querySelector('.nakama'); if (n) n.hidden = true; };
+  SHEET.src = 'chars.png';
+
+  /* ----- hero: たこくらげの群れ ----- */
+  var swarm = (function(){
+    var cv = document.getElementById('swarm'), x = cv.getContext('2d'), W = 0, H = 0, list = [], run = false, last = 0, endAt = 0, sized = false;
+    function size(){ var d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W*d; cv.height = H*d; x.setTransform(d,0,0,d,0,0); x.imageSmoothingEnabled = false; sized = true; }
+    function release(){ list = []; run = false; sized = false; cv.width = cv.height = 1; }
+    addEventListener('resize', function(){ if (run) size(); }, {passive:true});
+    function add(i, px, py, sc, delay){
+      if (list.length >= 80) return;
+      list.push({f:frames[i % frames.length], x:px, y:py, s:sc, d:delay, t:0, ph:Math.random()*6.283, w:1.5+Math.random()*1.1, sway:10+Math.random()*18, vx:(Math.random()-.5)*24, sp:260+sc*130});
+    }
+    function frame(ts){
+      if (!run) return;
+      var dt = last ? Math.min(50, ts - last)/1000 : .016; last = ts;
+      var fade = Math.max(0, Math.min(1, (endAt - performance.now())/500));
+      x.clearRect(0,0,W,H);
+      list = list.filter(function(o){
+        if (o.d > 0){ o.d -= dt; return true; }
+        o.t += dt;
+        var push = Math.pow(Math.max(0, Math.sin(o.t*o.w*3.1416 + o.ph)), 3);
+        o.y -= (o.sp*.35 + o.sp*1.6*push) * dt;
+        o.x += (o.vx + Math.cos(o.t*1.3 + o.ph)*o.sway) * dt;
+        var sz = CELL*o.s, w = sz*(1 + .1*push), h = sz*(1 - .14*push);
+        x.globalAlpha = fade * Math.min(1, o.t*3) * (o.s < 1.2 ? .5 : 1);
+        x.drawImage(o.f, Math.round(o.x - w/2), Math.round(o.y - h/2), Math.round(w), Math.round(h));
+        return o.y > -sz;
+      });
+      x.globalAlpha = 1;
+      if (list.length && fade > 0 && !document.hidden) requestAnimationFrame(frame); else release();
+    }
+    function go(){ endAt = performance.now() + 4800; if (!sized) size(); if (!run){ run = true; last = 0; requestAnimationFrame(frame); } }
+    var mq = matchMedia('(prefers-reduced-motion: reduce)');
+    function off(){ return reduce || mq.matches || !frames.length; }
+    if (mq.addEventListener) mq.addEventListener('change', function(){ if (mq.matches) release(); });
+    return {
+      rise: function(){
+        if (off()) return;
+        size();
+        var small = W < 700, n = small ? 24 : 36;
+        for (var i = 0; i < n; i++){ var sc = (small ? 1 : 1.3) * (.7 + Math.random()*1.5);
+          add(i, Math.random()*W, H + CELL*sc + Math.random()*H*.2, sc, Math.random()*.5); }
+        list.sort(function(a, b){ return a.s - b.s; }); go();
+      },
+      puff: function(px, py){
+        if (off()) return;
+        if (!sized) size();
+        for (var i = 0; i < 5; i++) add(Math.floor(Math.random()*frames.length), px + (Math.random() - .5)*50, py + Math.random()*24, (W < 700 ? 1 : 1.3)*(.8 + Math.random()*.7), i*.07);
+        go();
+      }
+    };
+  })();
+  (function(){
+    var tries = 0, iv = setInterval(function(){
+      if (++tries > 80){ clearInterval(iv); return; }
+      if (!body.classList.contains('ready') || !frames.length) return;
+      clearInterval(iv);
+      if (scrollY < innerHeight*.4) swarm.rise();
+    }, 100);
+    document.querySelectorAll('a[href="#top"]').forEach(function(a){ a.addEventListener('click', function(){ var h = document.getElementById('heroTitle'); if (h) h.focus({preventScroll:true}); }); });
+    document.getElementById('top').addEventListener('pointerdown', function(e){
+      if (e.target.closest('a,button,h1,.lines,.note')) return;
+      swarm.puff(e.clientX, e.clientY);
+    });
+  })();
+
+  var pal = (function(){
+    var c = document.getElementById('pal'), g = c.getContext('2d'), slot = document.getElementById('slot');
+    var W, H, dpr, mobile;
+    function size(){ dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; mobile = W <= 860; c.width = W*dpr; c.height = H*dpr; g.setTransform(dpr,0,0,dpr,0,0); g.imageSmoothingEnabled = false; }
+    size(); addEventListener('resize', size);
+    var mode = 'hero', st = {x:W/2, y:H/2, s:4}, first = true, rot = 0, spin = 0, hop = 0, squash = 0;
+    var vis = 1, parts = [], blinkUntil = 0, nextBlink = 2500, variant = -1, variantUntil = 0;
+    function become(i, ms){ variant = i; variantUntil = performance.now() + ms; if (!reduce) squash = 1; spin = 0; if (reduce) wake(); }
+    var order = [], shownMap = new Uint8Array(1024), revealT = 0, revealing = !reduce;
+    for (var i = 0; i < 1024; i++) if (TAKO[i>>5][i&31] !== '.') order.push(i);
+    order.sort(function(){ return Math.random() - .5; });
+    function burst(n, col, x, y, s){
+      for (var i = 0; i < n; i++){ var a = Math.random()*6.283, v = 1 + Math.random()*4;
+        parts.push({x:x, y:y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 1.5, s:s*(.6 + Math.random()*.8), c:col, life:1, g:.08}); }
+    }
+    function hit(e){
+      if (vis < .5) return false;
+      var d = Math.hypot(e.clientX - st.x, e.clientY - st.y);
+      return d < 15*st.s;
+    }
+    addEventListener('pointerdown', function(e){
+      var L = LOOK[mode] || LOOK.hero;
+      if (hit(e) || (mode === 'hero' && slot.contains(e.target) && e.target === slot)){
+        if (!reduce){ spin = 1; hop = 1; burst(28, L.trail, st.x, st.y, Math.max(3, st.s)); }
+        if (frames.length){ var v; do { v = 1 + ((Math.random()*(NCH-1))|0); } while (v === variant); become(v, 3500); }
+        if (navigator.vibrate) try { navigator.vibrate(12); } catch(_){}
+      }
+    }, {passive:true});
+    var last = 0, t0 = 0;
+    function frame(ts){
+      var dt = Math.min(50, ts - last || 16); last = ts; if (!t0) t0 = ts;
+      var k = Math.min(1, dt/16), L = LOOK[mode] || LOOK.hero, tx, ty, ts2;
+      var r = slot.getBoundingClientRect(), want = 1;
+      if (mode === 'hero' && r.bottom > 0){
+        tx = r.left + r.width/2; ty = r.top + r.height/2; ts2 = Math.max(3, Math.floor(r.width*.5/32));
+      } else {
+        ts2 = mobile ? 2 : 3;
+        var an = mode === 'hero' ? document.getElementById('nk') : document.querySelector('#' + mode + ' .shots');
+        var ar = an ? an.getBoundingClientRect() : {top:-999, right:W};
+        if (mode === 'hero'){ tx = ar.left + (mobile ? 120 : 140); ty = ar.top - 44; } else { tx = Math.min(ar.right, W) - (mobile ? 40 : 46); ty = ar.top + (mobile ? 44 : 56); }
+        if (ty < 60 || ty > H - 90){ want = 0; ty = Math.max(60, Math.min(H - 90, ty)); }
+      }
+      vis += (want - vis) * (reduce ? 1 : .15*k);
+      if (first){ st.x = tx; st.y = ty; st.s = ts2; first = false; }
+      var bob = reduce ? 0 : Math.sin(ts/600)*st.s*1.4;
+      var ease = reduce ? 1 : .085*k, px = st.x;
+      st.x += (tx - st.x)*ease; st.y += (ty + bob - st.y)*ease; st.s += (ts2 - st.s)*ease;
+      var vx = st.x - px; rot += ((Math.max(-.35, Math.min(.35, vx*.03))) - rot)*.12*k;
+      // blink
+      if (!reduce && ts > nextBlink){ blinkUntil = ts + 130; nextBlink = ts + 2200 + Math.random()*3500; }
+      // reveal
+      var img;
+      if (revealing){
+        revealT = ts - t0; var n = Math.min(order.length, Math.floor(order.length * (revealT/1100)));
+        for (var j = 0; j < n; j++) shownMap[order[j]] = 1;
+        img = makeSprite('hero', false, shownMap);
+        if (n >= order.length){ revealing = false; body.classList.add('ready'); burst(36, '#111111', st.x, st.y, Math.max(3, st.s*.8)); }
+      } else if (variant >= 0 && ts < variantUntil && frames[variant]) img = frames[variant];
+      else img = sprite(mode, ts < blinkUntil);
+      g.clearRect(0, 0, W, H);
+      // particles
+      parts = parts.filter(function(p){
+        p.x += p.vx*k; p.y += p.vy*k; p.vy += p.g*k; p.vx *= .97; p.life -= dt/(p.g ? 900 : 700);
+        if (p.life <= 0) return false;
+        g.globalAlpha = p.life; g.fillStyle = p.c; var q = Math.max(1, Math.round(p.s)); g.fillRect(Math.round(p.x), Math.round(p.y), q, q); return true;
+      });
+      g.globalAlpha = 1;
+      // body
+      if (spin > 0) spin = Math.max(0, spin - dt/650);
+      if (hop > 0) hop = Math.max(0, hop - dt/650);
+      if (squash > 0) squash = Math.max(0, squash - dt/400);
+      var s = st.s, jump = -Math.sin(hop*Math.PI)*s*10, sq = Math.sin(squash*Math.PI)*.18;
+      g.save(); g.translate(Math.round(st.x), Math.round(st.y + jump));
+      g.rotate(rot + (1 - spin)*(spin > 0 ? 6.283 : 0)); g.scale(1 + sq, 1 - sq);
+      if (L.glow && !revealing && !(variant >= 0 && ts < variantUntil)){ g.shadowColor = L.glow; g.shadowBlur = s*6; }
+      g.imageSmoothingEnabled = false;
+      g.globalAlpha = vis; var hz = img.width/2; g.drawImage(img, -hz*s, -hz*s, img.width*s, img.width*s);
+      g.restore();
+      if (!reduce || parts.length || dirty-- > 0) requestAnimationFrame(frame); else palRun = false;
+    }
+    var palRun = true, dirty = 2;
+    function wake(){ dirty = 2; if (!palRun){ palRun = true; last = 0; requestAnimationFrame(frame); } }
+    if (reduce){ ['scroll','resize','pointerdown'].forEach(function(ev){ addEventListener(ev, wake, {passive:true}); }); }
+    requestAnimationFrame(frame);
+    if (reduce){ revealing = false; body.classList.add('ready'); }
+    setTimeout(function(){ body.classList.add('ready'); }, 2500);
+    return {become:function(i, x, y){ wake(); become(i, 6000); if (!reduce) burst(20, (LOOK[mode] || LOOK.hero).trail, st.x, st.y, Math.max(2, st.s)); },
+      mode:function(m){
+      if (m === mode) return; mode = m; if (!reduce) squash = 1; wake();
+      var L = LOOK[m] || LOOK.hero; if (!reduce) burst(22, L.trail, st.x, st.y, Math.max(2, st.s));
+    }};
+  })();
+
+  (function(){ var lg = document.getElementById('logo'); if (lg) lg.getContext('2d').drawImage(makeSprite('hero', false), 0, 0); })();
+
+  /* ----- キャラクター一覧 ----- */
+  function buildGallery(){
+    var nk = document.getElementById('nk'); if (!nk) return;
+    frames.forEach(function(f, i){
+      var bt = document.createElement('button'); bt.type = 'button'; bt.setAttribute('aria-label', 'たこくらげ ' + (i + 1));
+      var cv = document.createElement('canvas'); cv.width = cv.height = CELL; cv.getContext('2d').drawImage(f, 0, 0);
+      bt.appendChild(cv); nk.appendChild(bt);
+      bt.addEventListener('click', function(){ var r = bt.getBoundingClientRect(); pal.become(i, r.left + r.width/2, r.top - 30); });
+    });
+  }
+
+  /* ----- ambient canvas ----- */
+  var fx = (function(){
+    var c = document.getElementById('fx'), x = c.getContext('2d');
+    var W, H, dpr, mode = 'hero', alpha = {sake:0, clozee:0, tokyo:0};
+    var petals = [], rings = [], dims = [];
+    function size(){ dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; c.width = W*dpr; c.height = H*dpr; x.setTransform(dpr,0,0,dpr,0,0); }
+    size(); addEventListener('resize', size);
+    var R = Math.random;
+    for (var i = 0; i < 26; i++) petals.push({x:R()*1, y:R()*1, s:4+R()*7, r:R()*6.28, vr:(R()-.5)*.03, vx:.15+R()*.35, vy:.35+R()*.6, w:R()*6.28});
+    function spawnRing(){ var cols=['#beff30','#30e3ff','#ff4fd8','#ffd23f']; rings.push({x:R()*W, y:R()*H, r:0, max:40+R()*90, c:cols[(R()*cols.length)|0]}); }
+    function spawnDim(){ var hor = R() > .4, len = 120+R()*260; dims.push({x:R()*(W-len), y:60+R()*(H-120), len:len, hor:hor, t:0, label:(30+((R()*50)|0))+' cm'}); }
+    var last = 0, rt = 0, dt2 = 0;
+    function frame(ts){
+      var dt = Math.min(50, ts - last || 16); last = ts;
+      for (var k in alpha){ var target = k === mode ? 1 : 0; alpha[k] += (target - alpha[k]) * Math.min(1, dt/450); }
+      x.clearRect(0,0,W,H);
+      // sake: petals
+      if (alpha.sake > .01){
+        x.globalAlpha = alpha.sake * .75;
+        petals.forEach(function(p){
+          p.w += .02; p.x += (p.vx + Math.sin(p.w)*.4) * dt/16 / W * 1.4; p.y += p.vy * dt/16 / H * 1.4; p.r += p.vr * dt/16;
+          if (p.y > 1.05){ p.y = -.05; p.x = R()*1.1 - .1; }
+          if (p.x > 1.05) p.x = -.05;
+          x.save(); x.translate(p.x*W, p.y*H); x.rotate(p.r); x.scale(1, .55 + .45*Math.sin(p.w*1.7));
+          x.fillStyle = '#f6c9d6'; x.beginPath(); x.ellipse(0,0,p.s,p.s*.62,0,0,6.283); x.fill(); x.restore();
+        });
+      }
+      // clozee: measuring lines
+      if (alpha.clozee > .01){
+        dt2 += dt; if (dt2 > 1400 && dims.length < 5){ dt2 = 0; spawnDim(); }
+        x.globalAlpha = alpha.clozee; x.strokeStyle = 'rgba(55,100,210,.35)'; x.fillStyle = 'rgba(55,100,210,.55)'; x.lineWidth = 1; x.font = '500 11px "Space Grotesk",sans-serif';
+        dims = dims.filter(function(d){
+          d.t += dt/1000;
+          var grow = Math.min(1, d.t/1.2), fade = d.t > 4.5 ? Math.max(0, 1-(d.t-4.5)/1) : 1;
+          if (fade <= 0) return false;
+          x.save(); x.globalAlpha = alpha.clozee * fade; x.translate(d.x, d.y); if (!d.hor) x.rotate(Math.PI/2);
+          var L = d.len*grow; x.beginPath(); x.moveTo(0,-6); x.lineTo(0,6); x.moveTo(0,0); x.lineTo(L,0);
+          if (grow >= 1){ x.moveTo(L,-6); x.lineTo(L,6); }
+          for (var m = 10; m < L; m += 10){ x.moveTo(m,0); x.lineTo(m, m % 50 === 0 ? -5 : -2.5); }
+          x.stroke(); if (grow >= 1) x.fillText(d.label, L/2 - 14, -10); x.restore();
+          return true;
+        });
+      }
+      // tokyo: pulse rings
+      if (alpha.tokyo > .01){
+        rt += dt; if (rt > 420){ rt = 0; spawnRing(); }
+        rings = rings.filter(function(g){
+          g.r += dt * .05; var life = 1 - g.r/g.max; if (life <= 0) return false;
+          x.globalAlpha = alpha.tokyo * life * .7; x.strokeStyle = g.c; x.lineWidth = 1.5;
+          x.beginPath(); x.arc(g.x, g.y, g.r, 0, 6.283); x.stroke();
+          x.globalAlpha = alpha.tokyo * life; x.fillStyle = g.c; x.beginPath(); x.arc(g.x, g.y, 2.2, 0, 6.283); x.fill();
+          return true;
+        });
+      }
+      x.globalAlpha = 1;
+      var idle = mode === 'hero' && alpha.sake < .01 && alpha.clozee < .01 && alpha.tokyo < .01;
+      if (idle) x.clearRect(0,0,W,H);
+      if (!document.hidden && !idle) requestAnimationFrame(frame); else running = false;
+    }
+    var running = false;
+    function start(){ if (reduce || running || document.hidden) return; running = true; last = 0; requestAnimationFrame(frame); }
+    document.addEventListener('visibilitychange', start);
+    start();
+    return {mode:function(m){ mode = m; start(); }};
+  })();
+})();
+</script>
+</body>
+</html>

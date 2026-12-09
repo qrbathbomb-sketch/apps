@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TOKYO PULSEをブラウザで試す</title>
+<meta name="description" content="TOKYO PULSEの夜の東京の地図を、ブラウザで少しだけ触れます。今やっているイベントと、今夜のイベントが地図に出ます。">
+<meta name="apple-itunes-app" content="app-id=6804466719">
+<meta name="theme-color" content="#071326">
+<meta property="og:title" content="TOKYO PULSEをブラウザで試す">
+<meta property="og:image" content="https://qrbathbomb-sketch.github.io/apps/tokyo/01-discover.jpg">
+<link rel="icon" href="../icon.jpg">
+<link rel="apple-touch-icon" href="../icon.jpg">
+<link rel="preload" as="image" href="diorama.jpg">
+<style>
+:root{--ink:#090B16;--white:#F8F8FF;--muted:#A7A9BF;--lime:#C8FF46;--cyan:#34E6FF;--coral:#FF6B81}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#071326;overflow:hidden;overscroll-behavior:none}
+body{color:var(--white);font:14px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+svg.i{width:1em;height:1em;fill:currentColor;flex:none}
+.app{position:relative;height:100%;max-width:480px;margin:0 auto;overflow:hidden;background:#071326}
+@media (min-width:520px){.app{box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 80px rgba(0,0,0,.6)}}
+.stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+.stage.drag{cursor:grabbing}
+.world{position:absolute;left:0;top:0;will-change:transform}
+.world img{position:absolute;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#field{opacity:.9}
+#frame{opacity:.95}
+
+/* ピン */
+.pin{position:absolute;width:52px;height:62px;margin:-62px 0 0 -26px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;--c:#fff}
+.pin .gg{position:absolute;top:37px;width:42px;height:18px;border-radius:50%;background:var(--c);opacity:.14;transform:scale(1.18,.52);filter:blur(3px)}
+.pin .gl{position:absolute;top:8px;width:40px;height:40px;border-radius:50%;background:var(--c);opacity:.2;transform:scale(1.4);filter:blur(6px)}
+.pin .b{position:relative;margin-top:4px;width:38px;height:38px;border-radius:19px;display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.7);background:color-mix(in srgb,var(--c) 78%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:18px;color:#fff;box-shadow:0 4px 11px color-mix(in srgb,var(--c) 40%,transparent)}
+.pin .b::before{content:"";position:absolute;left:8px;top:6px;width:11px;height:4px;border-radius:3px;background:rgba(255,255,255,.33);transform:rotate(-16deg)}
+.pin .t{width:0;height:0;margin-top:-1px;border:5px solid transparent;border-top:7px solid var(--c);border-bottom:0}
+.pin.multi .b{width:48px;background:rgba(7,10,23,.8);border-color:rgba(255,255,255,.5)}
+.pin.multi .t{border-top-color:#171A31}
+.pin .n{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:900;letter-spacing:-.5px}
+.pin .dots{display:flex;flex-direction:column;gap:1.5px}
+.pin .dots i{width:5px;height:5px;border-radius:3px;border:.5px solid rgba(255,255,255,.7)}
+.pin.feat .gg{opacity:.34;transform:scale(1.55,.58)}
+.pin.feat .gl{opacity:.3;transform:scale(1.55)}
+.pin.feat .b{width:42px;height:42px;border-radius:21px;margin-top:2px;background:var(--c);border-color:#fff;box-shadow:0 5px 12px color-mix(in srgb,var(--c) 88%,transparent)}
+.pin.sel .gg{opacity:.48;transform:scale(1.85,.68)}
+.pin.sel .gl{opacity:.36;transform:scale(1.7)}
+.pin.sel .b{border-color:#fff;transform:scale(1.08);box-shadow:0 5px 16px var(--c)}
+.pin .lb{position:absolute;left:45px;top:0;width:104px;min-height:55px;padding:4px 7px;border-radius:8px;background:rgba(4,8,18,.72);box-shadow:0 3px 5px rgba(0,0,0,.42);text-align:left;display:flex;flex-direction:column;justify-content:center;pointer-events:none}
+.pin .lb.l{left:auto;right:45px}
+.pin.sel .lb{background:rgba(4,8,18,.9)}
+.lb .c{font-size:7px;line-height:9px;font-weight:900;letter-spacing:.15px;color:var(--c)}
+.lb .h{font-size:9.5px;line-height:11.5px;font-weight:900;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 2px rgba(0,0,0,.72)}
+.lb .a{font-size:7.5px;line-height:9px;font-weight:800;color:#D7D9E4;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb .s{display:flex;align-items:center;gap:3px;margin-top:2px;font-size:7px;line-height:8px;font-weight:900;color:var(--c);letter-spacing:.2px}
+.lb .s i{width:4px;height:4px;border-radius:2px;background:var(--c)}
+
+/* 上 */
+.top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 12px 18px;background:linear-gradient(rgba(4,7,16,.78),rgba(4,7,16,.35) 55%,transparent);pointer-events:none;z-index:5}
+.top>*{pointer-events:auto}
+.trial{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#C8CAD5}
+.trial a{color:inherit;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 2px}
+.trial .store{min-height:34px;margin:5px 0}
+.trial span{opacity:.8}
+.trial .store{color:var(--ink);background:var(--lime);font-weight:800;border-radius:999px;padding:7px 13px}
+.brand{display:inline-flex;align-items:center;gap:9px;margin-top:8px;height:46px;padding:0 14px 0 10px;border-radius:23px;background:rgba(5,8,19,.64);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:.5px solid rgba(255,255,255,.18);text-decoration:none;color:inherit}
+.brand .lo{width:22px;height:22px;border-radius:11px;border:2px solid var(--lime);display:grid;place-items:center;box-shadow:0 0 10px rgba(200,255,70,.5)}
+.brand .lo i{width:8px;height:8px;border-radius:4px;background:var(--lime)}
+.brand b{display:block;font-size:13px;letter-spacing:.06em;font-weight:900;line-height:1.1}
+.brand small{display:block;font-size:8.5px;letter-spacing:.14em;color:var(--lime);font-weight:800}
+.row{display:flex;align-items:flex-start;justify-content:space-between}
+.info{margin-top:8px;width:44px;height:44px;border-radius:22px;border:.5px solid rgba(255,255,255,.22);background:rgba(5,8,19,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font:italic 800 17px/1 Georgia,serif;color:var(--lime)}
+.tip{margin:8px 0 0;padding:8px 10px;border-radius:12px;background:rgba(5,8,19,.8);font-size:11.5px;color:#C8CAD5}
+.tip button{background:none;border:0;padding:0;color:var(--lime);text-decoration:underline}
+
+/* 下 */
+.bottom{position:absolute;left:0;right:0;bottom:0;z-index:6;pointer-events:none}
+.bottom>*{pointer-events:auto}
+.rail{display:flex;width:97%;height:60px;margin:0 auto 10px;padding:0 4px;gap:1px;align-items:center}
+.rail button{flex:1;min-width:0;height:52px;padding:0;border:0;background:none;display:grid;place-items:center}
+.cb{position:relative;width:48px;height:48px;max-width:96%;border-radius:24px;border:1px solid rgba(255,255,255,.38);display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:2px;opacity:.78;box-shadow:0 4px 7px color-mix(in srgb,var(--c) 18%,transparent);font-size:17px}
+.cb::before{content:"";position:absolute;top:7px;left:11px;width:13px;height:4px;border-radius:4px;background:rgba(255,255,255,.34);transform:rotate(-18deg)}
+.cb::after{content:"";position:absolute;left:10px;right:10px;bottom:3px;height:3px;border-radius:2px;background:rgba(0,0,0,.22)}
+.cb small{font-size:7.5px;line-height:9px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;text-shadow:0 0 2px rgba(0,0,0,.28)}
+[aria-pressed="true"] .cb{opacity:1;border:2px solid #fff;box-shadow:0 4px 10px color-mix(in srgb,var(--c) 62%,transparent)}
+[aria-pressed="true"] .cb .dot{position:absolute;right:5px;top:5px;width:5px;height:5px;border-radius:3px;background:#fff;box-shadow:0 0 4px #fff}
+.deck{border-radius:24px 24px 0 0;border-top:.5px solid rgba(255,255,255,.18);background:rgba(5,9,19,.7);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 -8px 24px rgba(0,0,0,.58);padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.tabs{position:relative;display:flex;gap:10px;padding:7px 20px}
+.tabs .hl{position:absolute;left:20px;top:7px;height:32px;width:calc((100% - 50px)/2);border-radius:16px;background:rgba(200,255,70,.46);border:.5px solid rgba(232,255,171,.9);box-shadow:0 0 9px rgba(200,255,70,.4);transition:transform .32s cubic-bezier(.3,1.3,.5,1)}
+.tabs .hl::after{content:"";position:absolute;right:9px;top:6px;width:5px;height:5px;border-radius:3px;background:#F2FFB9}
+.tabs.n .hl{transform:translateX(calc(100% + 10px))}
+.tabs button{position:relative;flex:1;margin:-6px 0;padding:6px 0;height:44px;background-clip:content-box;border:0;background:none;border-radius:16px;color:#C8CAD5;font-size:13px;font-weight:900;letter-spacing:.4px}
+.tabs button[aria-pressed="true"]{color:var(--ink)}
+.cards{display:flex;gap:7px;overflow-x:auto;padding:0 12px 7px;scroll-snap-type:x mandatory;scrollbar-width:none;min-height:125px}
+.cards::-webkit-scrollbar{display:none}
+.card{position:relative;flex:none;width:92px;height:122px;border-radius:14px;overflow:hidden;background:rgba(9,14,29,.78);border:0;padding:0;text-align:left;scroll-snap-align:start;--c:#fff}
+.card.sel{background:color-mix(in srgb,var(--c) 14%,rgba(9,14,29,.78));box-shadow:0 4px 9px color-mix(in srgb,var(--c) 52%,transparent)}
+.card .art{position:relative;height:56px;display:grid;place-items:center;overflow:hidden;font-size:34px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 52%,#0b1022),color-mix(in srgb,var(--c) 20%,#070b18))}
+.card .art::before{content:"";position:absolute;width:78px;height:78px;border-radius:39px;background:var(--c);opacity:.24;filter:blur(8px)}
+.card .art svg{position:relative}
+.card .cc{position:absolute;left:5px;top:5px;width:25px;height:25px;border-radius:13px;background:var(--c);border:1px solid rgba(255,255,255,.78);display:grid;place-items:center;font-size:16px;z-index:2}
+.card .bm{position:absolute;right:4px;top:4px;width:27px;height:27px;border-radius:14px;background:rgba(5,8,18,.48);border:.5px solid rgba(255,255,255,.26);display:grid;place-items:center;font-size:20px;z-index:2}
+.card .cp{display:block;padding:5px 6px 4px}
+.card .h{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:9.5px;line-height:11.5px;font-weight:900;min-height:23px;letter-spacing:-.12px}
+.card .v{display:block;font-size:8px;line-height:10px;font-weight:800;color:#D1D3DE;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .s{display:flex;align-items:center;gap:3px;margin-top:2px;font-size:7.5px;font-weight:900;color:var(--muted);white-space:nowrap;overflow:hidden}
+.card .s i{width:5px;height:5px;border-radius:3px;flex:none;background:var(--muted)}
+.card .s.live{color:var(--c)}
+.card .s.live i{background:var(--c)}
+.empty{flex:1;height:122px;margin-left:8px;border-radius:18px;border:.5px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 12px}
+.empty b{font-size:14px;margin-top:6px}
+.empty span{font-size:11px;color:var(--muted);margin-top:4px}
+.empty .ring{width:22px;height:22px;border-radius:11px;border:2px solid var(--lime);box-shadow:0 0 0 5px rgba(200,255,70,.15)}
+.dates{display:flex;align-items:center;margin:0 10px;min-height:52px;border-radius:18px;border:.5px solid rgba(255,255,255,.24);background:rgba(5,9,19,.5)}
+.dates .cal{width:44px;height:48px;margin-left:2px;border:0;background:none;display:grid;place-items:center;font-size:19px}
+.dates .sc{flex:1;display:flex;gap:3px;overflow-x:auto;padding:3px 5px 3px 0;scrollbar-width:none}
+.dates .sc::-webkit-scrollbar{display:none}
+.dates .d{position:relative;flex:none;width:52px;height:50px;border-radius:14px;border:1.5px solid transparent;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0}
+.dates .d small{font-size:9.5px;font-weight:900;color:var(--muted);margin-bottom:1px}
+.dates .d b{font-size:20px;line-height:22px;font-weight:900;letter-spacing:-.5px}
+.dates .d.we small{color:#E7E8F2}
+.dates .d.we::after{content:"";position:absolute;bottom:3px;width:14px;height:2.5px;border-radius:2px;background:var(--cyan)}
+.dates .d.su::after{background:var(--coral)}
+.dates .d[aria-pressed="true"]{background:rgba(200,255,70,.1);border-color:var(--lime)}
+.dates .d[aria-pressed="true"] small,.dates .d[aria-pressed="true"] b{color:var(--lime)}
+.status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;padding:10px 16px;border-radius:14px;background:rgba(5,8,19,.8);font-size:13px;color:#C8CAD5;text-align:center;max-width:80%}
+
+/* シート */
+.scrim{position:absolute;inset:0;z-index:20;background:rgba(2,4,10,.5);display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-height:82%;overflow-y:auto;border-radius:24px 24px 0 0;background:rgba(12,15,30,.94);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-top:.5px solid rgba(255,255,255,.2);padding:10px 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(24px);transition:transform .28s cubic-bezier(.2,1,.3,1)}
+.scrim.on .sheet{transform:none}
+.grab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:0 auto 12px}
+.sheet .x{float:right;width:44px;height:44px;margin:-8px -10px 0 0;border:0;border-radius:22px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:18px}
+.sheet .cat{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;color:var(--c)}
+.sheet .cat span{width:24px;height:24px;border-radius:12px;background:var(--c);display:grid;place-items:center;color:#fff;font-size:14px}
+.sheet h2{font-size:20px;line-height:1.4;margin:8px 0 12px;overflow-wrap:anywhere}
+.sheet dl{margin:0 0 16px;display:grid;grid-template-columns:auto 1fr;gap:8px 12px;font-size:13px}
+.sheet dt{color:var(--muted)}
+.sheet dd{margin:0;overflow-wrap:anywhere}
+.sheet .desc{font-size:13px;color:#C8CAD5;margin:0 0 16px;overflow-wrap:anywhere}
+.sheet .btns{display:flex;flex-direction:column;gap:10px}
+.sheet .btns a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:999px;font-weight:800;text-decoration:none;font-size:14px}
+.sheet .go{background:rgba(255,255,255,.1);color:#fff;border:.5px solid rgba(255,255,255,.2)}
+.sheet .cta{background:var(--lime);color:var(--ink)}
+.sheet .note{font-size:11.5px;color:var(--muted);margin:12px 0 0;text-align:center}
+.sheet ul{list-style:none;margin:0;padding:0}
+.sheet li button{display:flex;gap:10px;align-items:center;width:100%;padding:10px 0;border:0;border-bottom:.5px solid rgba(255,255,255,.1);background:none;text-align:left}
+.sheet li .ic{width:30px;height:30px;border-radius:15px;background:var(--c);display:grid;place-items:center;flex:none;font-size:16px}
+.sheet li b{display:block;font-size:13.5px;line-height:1.4}
+.sheet li small{display:block;font-size:11.5px;color:var(--muted)}
+.sheet .src{font-size:11px;color:var(--muted);margin:16px 0 0;line-height:1.7}
+.sheet .src a{color:inherit}
+@media (orientation:landscape) and (max-height:500px){
+  .app{max-width:none}
+  .brand,.info{display:none}
+  .rail{height:44px;margin-bottom:4px;width:min(97%,460px)}
+  .cb{width:38px;height:38px;font-size:14px}.cb small{display:none}
+  .cards{min-height:0}.card{height:86px}.card .art{height:34px;font-size:22px}.card .v{display:none}
+  .dates{min-height:44px}.dates .d{height:42px}.dates .d b{font-size:16px;line-height:18px}
+  .tabs{padding:2px 20px}
+  .sheet{max-height:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="stage" id="stage" aria-label="東京の地図">
+    <div class="world" id="world">
+      <img id="field" src="cloudfield.jpg" alt="">
+      <img id="city" src="diorama.jpg" alt="">
+      <img id="frame" src="clouds.webp" alt="">
+      <div id="pins"></div>
+    </div>
+  </div>
+  <p class="status" id="status" aria-live="polite">読み込んでいます…</p>
+
+  <div class="top">
+    <div class="trial">
+      <a href="../../">← アプリ一覧</a>
+      <span>ブラウザ版のお試し</span>
+      <a class="store" href="https://apps.apple.com/jp/app/id6804466719">App Storeで見る</a>
+    </div>
+    <div class="row"><a class="brand" href="../" aria-label="TOKYO PULSEの紹介へ"><span class="lo"><i></i></span><span><b>TOKYO PULSE</b><small>LIVE AROUND YOU</small></span></a><button class="info" id="info" type="button" aria-label="このページについて">i</button></div>
+    <p class="tip" data-inapp hidden>TikTokや<wbr>Instagramの<wbr>中では、<wbr>App Storeが<wbr>開かないことがあります。<wbr>右上の「…」から<wbr>「ブラウザで開く」を<wbr>選ぶか、<button id="copy" type="button">URLをコピー</button>して<wbr>Safariで<wbr>開いてください。</p>
+  </div>
+
+  <div class="bottom">
+    <div class="rail" id="rail" role="group" aria-label="カテゴリー"></div>
+    <div class="deck">
+      <div class="tabs" id="tabs" role="group" aria-label="時間帯"><span class="hl"></span><button type="button" data-p="day"></button><button type="button" data-p="night">夜</button></div>
+      <div class="cards" id="cards"></div>
+      <div class="dates"><button class="cal" type="button" id="cal" aria-label="カレンダー"></button><div class="sc" id="dates" role="group" aria-label="日付"></div></div>
+    </div>
+  </div>
+
+  <div class="scrim" id="scrim" inert aria-hidden="true"><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="詳細"></div></div>
+</div>
+
+<script src="../../inapp.js"></script>
+<script src="events.js"></script>
+<script>
+(function(){
+  'use strict';
+  var IC = {"silverware-fork-knife": "M11.015625 9.0H9.0V2.015625H6.984375V9.0H5.015625V2.015625H3.0V9.0Q3.0 10.59375 4.078125 11.7421875Q5.15625 12.890625 6.75 12.984375V21.984375H9.234375V12.984375Q10.828125 12.890625 11.90625 11.7421875Q12.984375 10.59375 12.984375 9.0V2.015625H11.015625ZM15.984375 6.0V14.015625H18.515625V21.984375H21.0V2.015625Q19.6875 2.015625 18.46875 2.625Q17.390625 3.234375 16.6875 4.171875Q15.984375 5.109375 15.984375 6.0Z", "party-popper": "M14.53125 1.453125 13.453125 2.53125 15.046875 4.125Q15.375 4.5 15.375 5.015625Q15.375 5.53125 15.046875 5.859375L11.484375 9.46875L12.515625 10.546875L16.125 6.9375Q16.921875 6.046875 16.921875 4.9921875Q16.921875 3.9375 16.125 3.046875ZM10.546875 3.46875 9.46875 4.546875 10.078125 5.109375Q10.40625 5.4375 10.40625 6.0Q10.40625 6.5625 10.078125 6.890625L9.46875 7.453125L10.546875 8.53125L11.109375 7.921875Q11.90625 7.03125 11.90625 5.9765625Q11.90625 4.921875 11.109375 4.03125ZM21.0 5.0625Q19.96875 5.0625 19.078125 5.859375L13.453125 11.484375L14.53125 12.515625L20.109375 6.9375Q20.484375 6.5625 21.0 6.5625Q21.515625 6.5625 21.890625 6.9375L22.5 7.546875L23.53125 6.46875L22.96875 5.859375Q22.078125 5.0625 21.0 5.0625ZM6.984375 8.015625 2.015625 21.984375 15.984375 17.015625ZM18.984375 11.0625Q17.953125 11.0625 17.0625 11.859375L15.46875 13.453125L16.546875 14.53125L18.140625 12.9375Q18.515625 12.5625 19.0078125 12.5625Q19.5 12.5625 19.875 12.9375L21.515625 14.53125L22.546875 13.5L20.953125 11.859375Q20.0625 11.0625 18.984375 11.0625Z", "shopping-outline": "M18.984375 6.0H17.015625Q17.015625 4.640625 16.3359375 3.4921875Q15.65625 2.34375 14.5078125 1.6640625Q13.359375 0.984375 12.0 0.984375Q10.640625 0.984375 9.4921875 1.6640625Q8.34375 2.34375 7.6640625 3.4921875Q6.984375 4.640625 6.984375 6.0H5.015625Q4.171875 6.0 3.5859375 6.5859375Q3.0 7.171875 3.0 8.015625V20.015625Q3.0 20.8125 3.5859375 21.3984375Q4.171875 21.984375 5.015625 21.984375H18.984375Q19.828125 21.984375 20.4140625 21.3984375Q21.0 20.8125 21.0 20.015625V8.015625Q21.0 7.171875 20.4140625 6.5859375Q19.828125 6.0 18.984375 6.0ZM12.0 3.0Q13.265625 3.0 14.1328125 3.8671875Q15.0 4.734375 15.0 6.0H9.0Q9.0 4.734375 9.8671875 3.8671875Q10.734375 3.0 12.0 3.0ZM18.984375 20.015625H5.015625V8.015625H18.984375ZM12.0 12.0Q10.734375 12.0 9.8671875 11.1328125Q9.0 10.265625 9.0 9.0H6.984375Q6.984375 10.359375 7.6640625 11.5078125Q8.34375 12.65625 9.4921875 13.3359375Q10.640625 14.015625 12.0 14.015625Q13.359375 14.015625 14.5078125 13.3359375Q15.65625 12.65625 16.3359375 11.5078125Q17.015625 10.359375 17.015625 9.0H15.0Q15.0 10.265625 14.1328125 11.1328125Q13.265625 12.0 12.0 12.0Z", "eye-outline": "M12.0 9.0Q13.265625 9.0 14.1328125 9.8671875Q15.0 10.734375 15.0 12.0Q15.0 13.265625 14.1328125 14.1328125Q13.265625 15.0 12.0 15.0Q10.734375 15.0 9.8671875 14.1328125Q9.0 13.265625 9.0 12.0Q9.0 10.734375 9.8671875 9.8671875Q10.734375 9.0 12.0 9.0ZM12.0 4.5Q15.703125 4.5 18.703125 6.5859375Q21.703125 8.671875 23.015625 12.0Q21.703125 15.328125 18.703125 17.4140625Q15.703125 19.5 12.0 19.5Q8.296875 19.5 5.296875 17.4140625Q2.296875 15.328125 0.984375 12.0Q2.296875 8.671875 5.296875 6.5859375Q8.296875 4.5 12.0 4.5ZM3.1875 12.0Q4.40625 14.53125 6.796875 16.0078125Q9.1875 17.484375 12.0 17.484375Q14.8125 17.484375 17.203125 16.0078125Q19.59375 14.53125 20.8125 12.0Q19.59375 9.46875 17.203125 7.9921875Q14.8125 6.515625 12.0 6.515625Q9.1875 6.515625 6.796875 7.9921875Q4.40625 9.46875 3.1875 12.0Z", "creation-outline": "M9.0 3.984375 11.484375 9.515625 17.015625 12.0 11.484375 14.484375 9.0 20.015625 6.515625 14.484375 0.984375 12.0 6.515625 9.515625ZM9.0 8.8125 8.015625 11.015625 5.8125 12.0 8.015625 12.984375 9.0 15.1875 9.984375 12.984375 12.1875 12.0 9.984375 11.015625ZM18.984375 9.0 17.71875 6.28125 15.0 5.015625 17.71875 3.75 18.984375 0.984375 20.25 3.75 23.015625 5.015625 20.25 6.28125ZM18.984375 23.015625 17.71875 20.25 15.0 18.984375 17.71875 17.765625 18.984375 15.0 20.25 17.765625 23.015625 18.984375 20.25 20.25Z", "star-four-points": "M12.0 0.984375 9.0 9.0 0.984375 12.0 9.0 15.0 12.0 23.015625 15.0 15.0 23.015625 12.0 15.0 9.0Z", "bookmark-outline": "M17.015625 18.0 12.0 15.796875 6.984375 18.0V5.015625H17.015625ZM17.015625 3.0H6.984375Q6.1875 3.0 5.6015625 3.5859375Q5.015625 4.171875 5.015625 5.015625V21.0L12.0 18.0L18.984375 21.0V5.015625Q18.984375 4.171875 18.3984375 3.5859375Q17.8125 3.0 17.015625 3.0Z", "bookmark": "M17.015625 3.0H6.984375Q6.1875 3.0 5.6015625 3.5859375Q5.015625 4.171875 5.015625 5.015625V21.0L12.0 18.0L18.984375 21.0V5.015625Q18.984375 4.171875 18.3984375 3.5859375Q17.8125 3.0 17.015625 3.0Z", "calendar-month-outline": "M6.984375 11.015625H9.0V12.984375H6.984375ZM21.0 5.015625V18.984375Q21.0 19.828125 20.4140625 20.4140625Q19.828125 21.0 18.984375 21.0H5.015625Q4.171875 21.0 3.5859375 20.4140625Q3.0 19.828125 3.0 18.984375V5.015625Q3.0 4.171875 3.5859375 3.5859375Q4.171875 3.0 5.015625 3.0H6.0V0.984375H8.015625V3.0H15.984375V0.984375H18.0V3.0H18.984375Q19.828125 3.0 20.4140625 3.5859375Q21.0 4.171875 21.0 5.015625ZM5.015625 6.984375H18.984375V5.015625H5.015625ZM18.984375 18.984375V9.0H5.015625V18.984375ZM15.0 12.984375V11.015625H17.015625V12.984375ZM11.015625 12.984375V11.015625H12.984375V12.984375ZM6.984375 15.0H9.0V17.015625H6.984375ZM15.0 17.015625V15.0H17.015625V17.015625ZM11.015625 17.015625V15.0H12.984375V17.015625Z", "close": "M18.984375 6.421875 17.578125 5.015625 12.0 10.59375 6.421875 5.015625 5.015625 6.421875 10.59375 12.0 5.015625 17.578125 6.421875 18.984375 12.0 13.40625 17.578125 18.984375 18.984375 17.578125 13.40625 12.0Z", "open-in-new": "M14.015625 3.0V5.015625H17.578125L7.78125 14.8125L9.1875 16.21875L18.984375 6.421875V9.984375H21.0V3.0ZM18.984375 18.984375H5.015625V5.015625H12.0V3.0H5.015625Q4.171875 3.0 3.5859375 3.5859375Q3.0 4.171875 3.0 5.015625V18.984375Q3.0 19.828125 3.5859375 20.4140625Q4.171875 21.0 5.015625 21.0H18.984375Q19.828125 21.0 20.4140625 20.4140625Q21.0 19.828125 21.0 18.984375V12.0H18.984375Z", "map-marker-outline": "M12.0 6.515625Q13.03125 6.515625 13.7578125 7.2421875Q14.484375 7.96875 14.484375 9.0Q14.484375 10.03125 13.7578125 10.7578125Q13.03125 11.484375 12.0 11.484375Q10.96875 11.484375 10.2421875 10.7578125Q9.515625 10.03125 9.515625 9.0Q9.515625 7.96875 10.2421875 7.2421875Q10.96875 6.515625 12.0 6.515625ZM12.0 2.015625Q13.921875 2.015625 15.515625 2.953125Q17.109375 3.890625 18.046875 5.484375Q18.984375 7.078125 18.984375 9.0Q18.984375 11.34375 17.203125 14.71875Q15.890625 17.109375 13.828125 19.78125Q12.796875 21.140625 12.0 21.984375L10.921875 20.71875Q9.609375 19.078125 8.484375 17.484375Q6.984375 15.1875 6.09375 13.265625Q5.015625 10.828125 5.015625 8.953125Q5.015625 7.078125 5.953125 5.484375Q6.890625 3.890625 8.484375 2.953125Q10.078125 2.015625 12.0 2.015625ZM12.0 3.984375Q10.640625 3.984375 9.4921875 4.6640625Q8.34375 5.34375 7.6640625 6.4921875Q6.984375 7.640625 6.984375 9.0Q6.984375 9.796875 7.171875 10.453125Q7.5 11.71875 8.484375 13.453125Q9.703125 15.65625 12.0 18.703125Q14.296875 15.65625 15.515625 13.453125Q16.5 11.71875 16.828125 10.453125Q17.015625 9.796875 17.015625 9.0Q17.015625 7.640625 16.3359375 6.4921875Q15.65625 5.34375 14.5078125 4.6640625Q13.359375 3.984375 12.0 3.984375Z", "clock-outline": "M12.0 20.015625Q14.15625 20.015625 16.0078125 18.9375Q17.859375 17.859375 18.9375 16.0078125Q20.015625 14.15625 20.015625 12.0Q20.015625 9.84375 18.9375 7.9921875Q17.859375 6.140625 16.0078125 5.0625Q14.15625 3.984375 12.0 3.984375Q9.84375 3.984375 7.9921875 5.0625Q6.140625 6.140625 5.0625 7.9921875Q3.984375 9.84375 3.984375 12.0Q3.984375 14.15625 5.0625 16.0078125Q6.140625 17.859375 7.9921875 18.9375Q9.84375 20.015625 12.0 20.015625ZM12.0 2.015625Q13.96875 2.015625 15.8203125 2.765625Q17.671875 3.515625 19.078125 4.921875Q20.484375 6.328125 21.234375 8.1796875Q21.984375 10.03125 21.984375 12.0Q21.984375 13.96875 21.234375 15.8203125Q20.484375 17.671875 19.078125 19.078125Q17.671875 20.484375 15.8203125 21.234375Q13.96875 21.984375 12.0 21.984375Q9.28125 21.984375 6.984375 20.6484375Q4.6875 19.3125 3.3515625 17.015625Q2.015625 14.71875 2.015625 12.0Q2.015625 10.03125 2.765625 8.1796875Q3.515625 6.328125 4.921875 4.921875Q6.328125 3.515625 8.1796875 2.765625Q10.03125 2.015625 12.0 2.015625ZM12.515625 6.984375V12.234375L17.015625 14.90625L16.265625 16.171875L11.015625 12.984375V6.984375Z"};
+  function icon(n){ return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[n] + '"/></svg>'; }
+  var STORE = 'https://apps.apple.com/jp/app/id6804466719';
+  var FEED = 'https://raw.githubusercontent.com/qrbathbomb-sketch/tokyo-pulse-feed/main/events.json';
+  var CATS = [
+    {id:'eat', label:'食べる', icon:'silverware-fork-knife', color:'#FF8A3D', surface:'#A84400'},
+    {id:'play', label:'遊ぶ', icon:'party-popper', color:'#FF4FA3', surface:'#A50054'},
+    {id:'buy', label:'買う', icon:'shopping-outline', color:'#FFD83D', surface:'#7A6500'},
+    {id:'see', label:'見に行く', icon:'eye-outline', color:'#39D9FF', surface:'#00758B'},
+    {id:'try', label:'やってみる', icon:'creation-outline', color:'#43E6A0', surface:'#08764B'}
+  ];
+  var CAT = {}; CATS.forEach(function(c){ CAT[c.id] = c; });
+  var DAY = 864e5, JST = 9 * 36e5, HOUR = 36e5;
+  var WD = '日月火水木金土';
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function safeUrl(u){ return /^https?:\/\//.test(u || '') ? u : null; }
+
+  /* ---- 日付と時刻（アプリと同じく東京時間の通日で扱う） ---- */
+  function tokyoDay(ms){ return Math.floor((ms + JST) / DAY); }
+  function today(){ return tokyoDay(Date.now()); }
+  function clock(){ var d = new Date(Date.now() + JST); return d.getUTCHours() + d.getUTCMinutes() / 60; }
+  function dayStart(day){ return day * DAY - JST; }
+  function tokyoHour(ms){ return ((ms + JST) % DAY) / HOUR; }
+  function dayRange(e){ var s = tokyoDay(e.s), en = tokyoDay(e.e); if (e.isEvergreenExperience) return {s:s, e:Infinity}; return {s:s, e:en >= s ? en : s}; }
+  function onDay(e, day){
+    var r = dayRange(e); if (!(r.s <= day && day <= r.e)) return false;
+    return !e.wk || e.wk.indexOf(new Date(day * DAY).getUTCDay()) >= 0;
+  }
+  function daily(e){ var a = tokyoHour(e.s), b = tokyoHour(e.e); return {a:a, b:b, over:b <= a}; }
+  function fmtH(h){ var m = Math.round(h * 60); return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); }
+  function dailyTime(e){ var d = daily(e); return fmtH(d.a) + '–' + (d.over ? '翌' : '') + fmtH(d.b); }
+  function isLive(e, day, hour){
+    if (day !== today() || !onDay(e, day)) return false;
+    var now = dayStart(day) + hour * HOUR;
+    if (!e.isEvergreenExperience && (now < e.s || now >= e.e)) return false;
+    var d = daily(e);
+    return d.over ? hour >= d.a || hour < d.b : hour >= d.a && hour < d.b;
+  }
+  function notFinished(e, day, hour){
+    if (day !== today()) return true;
+    var d = daily(e);
+    if (e.isEvergreenExperience) return d.over || d.b > hour || d.a > hour;
+    if (dayStart(day) + hour * HOUR >= e.e) return false;
+    if (d.over) return true;
+    return d.b > hour || d.a > hour;
+  }
+  function single(e){
+    if (e.isEvergreenExperience) return false;
+    var s = Date.parse(e.seriesStartsAt || e.startsAt), en = Date.parse(e.seriesEndsAt || e.endsAt);
+    return Number.isFinite(s) && Number.isFinite(en) && (en - s) / HOUR <= 18;
+  }
+  function overlaps(e, part){
+    var d = daily(e), end = d.over ? d.b + 24 : d.b;
+    return part === 'day' ? d.a < 18 && end > 6 : d.over || d.a >= 18 || end > 18;
+  }
+  function inPeriod(e, day, period, hour){
+    if (!onDay(e, day)) return false;
+    if (day === today() && period === 'day') return isLive(e, day, hour);
+    if (single(e)){
+      var ds = dayStart(day), rs = ds + (period === 'day' ? 6 : 18) * HOUR, re = ds + (period === 'day' ? 18 : 30) * HOUR;
+      return e.s < re && e.e > rs && notFinished(e, day, hour);
+    }
+    return overlaps(e, period) && notFinished(e, day, hour);
+  }
+
+  /* ---- 掲載の条件（アプリの公開ガードを簡略化） ---- */
+  var INSTITUTIONAL = /(?:相談会?|説明会|講習会?|研修会?|審議会|会議|健診|検診|予防接種|就職相談|就労支援|行政相談|法律相談|税務相談|事業者向け|募集説明|福祉セミナー|福祉講演|介護講座|認知症講座)/;
+  var CAREER = /(?:仕事体験|しごと体験|就職|就労|求人|採用|面接|キャリア|職業体験|お仕事説明|支援者向け|介護者向け)/;
+  var VISITOR = /祭り|まつり|盆踊り|縁日|フェス|マーケット|マルシェ|ライブ|コンサート|DJ|クラブ|ナイト|映画|シネマ|アート|展覧会|展示|ポップアップ|POP.?UP|グルメ|フード|スポーツ|花火|パレード|ライトアップ|イルミ|体験|ショー|Festival|Market|Live|Concert|Night|Art|Exhibition/i;
+  var RESTRICTED = /会員限定|会員のみ|招待制|招待者限定|関係者限定|一般入場不可|一般参加不可|貸切(?:営業)?/;
+  var PERMANENT = /通常営業|毎日営業|営業時間(?:変更)?|店舗営業|グランドメニュー|レギュラーメニュー|営業のお知らせ$/;
+  var REMOTE = /オンライン(?:のみ|限定|開催|イベント)|リモート(?:のみ|限定|開催|参加)|Zoom(?:開催|参加)|ウェビナー|配信(?:のみ|限定)/i;
+  var LIMITED = /初開催|初上陸|初公開|世界初|日本初|東京初|期間限定|一夜限り|1日限定|１日限定|今回限り|史上初|限定開催/i;
+  var FESTIVE = /祭り|まつり|夜市|盆踊り|阿波おどり|よさこい|縁日|フェス|フェスティバル|パレード|花火|ビアガーデン|ナイトプール|マーケット|マルシェ|ライブ|コンサート|ショー|Festival|Parade|Fireworks|Live|Concert|Show/i;
+  var CURIOUS = /世界|初上陸|初開催|最大級|没入|体験|アニメ|マンガ|ゲーム|ピクサー|ドラえもん|ポケモン|デジタル|アート|光|ライトアップ|ドローン|展|EXPO/i;
+  function eligible(e){
+    var t = e.title + ' ' + (e.description || '') + ' ' + e.venueName;
+    if (CAREER.test(t)) return false;
+    if (INSTITUTIONAL.test(t) && !VISITOR.test(t)) return false;
+    if (!safeUrl(e.officialUrl) || !e.venueName.trim() || !String(e.address || '').trim()) return false;
+    if (precision(e) !== 'venue') return false;
+    if (RESTRICTED.test(t) || PERMANENT.test(e.title) || REMOTE.test(t)) return false;
+    return e.longitude >= 139.6 && e.longitude <= 139.86 && e.latitude >= 35.54 && e.latitude <= 35.82;
+  }
+  var AREA_ONLY = /(?:区|市|町|村)内会場|内・公式情報|公式情報で確認/, STREET = /(?:\d+丁目|\d+番|\d+[-‐‑‒–—―−ー]\d+)/;
+  function precision(e){
+    if (e.locationPrecision === 'area') return STREET.test(e.address) && !AREA_ONLY.test(e.venueName + ' ' + e.address) ? 'venue' : 'area';
+    if (e.locationPrecision) return e.locationPrecision;
+    return AREA_ONLY.test(e.venueName) ? 'area' : 'venue';
+  }
+  function category(e){
+    var t = e.title + ' ' + (e.description || '');
+    if (/蒲田夜市/.test(e.title)) return 'eat';
+    if (/うんこ(?:ミュージアム|恐竜)|unko\s*(?:museum|dinosaur)/i.test(t + ' ' + e.venueName)) return 'try';
+    if (/(?:ドローン|噴水).{0,12}ショー|ショー.{0,12}(?:ドローン|噴水)/.test(t)) return 'play';
+    if (/盆踊り|阿波(?:おどり|踊り)|よさこい|納涼フェスタ|夏祭り/.test(t)) return 'play';
+    if (/マラソン|ランニング大会/.test(e.title)) return 'play';
+    if (/ピクサーの世界展/.test(e.title)) return 'play';
+    return CAT[e.category] ? e.category : 'see';
+  }
+  function proximity(e, day, hour){
+    var a = daily(e).a;
+    if (day !== today()) return a;
+    if (isLive(e, day, hour)) return 0;
+    return a >= hour ? a - hour : 48 + a - hour;
+  }
+  function pickScore(e){
+    var t = e.title + ' ' + (e.description || '') + ' ' + e.venueName, it = e.interest || {};
+    return (FESTIVE.test(t) ? 2.2 : 0) + (e.social || 0) * .8 + (CURIOUS.test(t) ? 1.6 : 0)
+      + (it.gap || 0) * 1.1 + (it.surprise || 0) * 1.25 + (it.learning || 0) * .35
+      + (e.scale || 0) * 1.7 + (e.popularity || 0) / 65;
+  }
+
+  /* ---- 地図上の置き場所（アプリの diorama-layout をそのまま移植） ---- */
+  var SHINKIBA = {id:'shinkiba', p:/新木場|\bshin[\s-]?kiba\b|東京ヘリポート|\btokyo heliport\b/i, r:[139.836914,35.636059], d:[139.8030,35.6660]};
+  var ANCHORS = [
+    {id:'asakusa', p:/浅草|Asakusa/i, r:[139.7970,35.7148], d:[139.7690,35.7440]},
+    {id:'akihabara', p:/秋葉原|Akihabara/i, r:[139.7731,35.6984], d:[139.7740,35.7200]},
+    {id:'ueno', p:/上野|Ueno|台東区|Taito/i, r:[139.7774,35.7142], d:[139.7580,35.7320]},
+    {id:'ikebukuro', p:/池袋|Ikebukuro|豊島区|Toshima/i, r:[139.7109,35.7295], d:[139.7360,35.7500]},
+    {id:'shinjuku', p:/新宿|歌舞伎町|都庁|Shinjuku|Kabukicho/i, r:[139.7006,35.6896], d:[139.7160,35.7390]},
+    {id:'harajuku', p:/原宿|表参道|Harajuku|Omotesando/i, r:[139.7021,35.6702], d:[139.7070,35.7040]},
+    {id:'shibuya', p:/渋谷|代官山|恵比寿|Shibuya|Daikanyama|Ebisu/i, r:[139.7016,35.6580], d:[139.7010,35.7110]},
+    {id:'odaiba', p:/お台場|台場|有明|豊洲|東京ビッグサイト|日本科学未来館|Odaiba|Tokyo Waterfront|Ariake|Toyosu|Big Sight|Miraikan/i, r:[139.7756,35.6297], d:[139.7740,35.6670]},
+    {id:'shinagawa', p:/品川|蒲田|羽田|Shinagawa|Kamata|Haneda|大田区|Ota/i, r:[139.7388,35.6285], d:[139.7000,35.6630]},
+    {id:'marunouchi', p:/丸の内|東京駅|大手町|有楽町|Marunouchi|Tokyo Station|Otemachi|Yurakucho|千代田区|Chiyoda/i, r:[139.7671,35.6812], d:[139.7950,35.7080]},
+    {id:'ginza', p:/銀座|築地|Ginza|Tsukiji/i, r:[139.7650,35.6717], d:[139.7900,35.6950]},
+    {id:'shinbashi', p:/新橋|汐留|Shinbashi|Shiodome/i, r:[139.7582,35.6664], d:[139.7600,35.6820]},
+    {id:'roppongi', p:/六本木|麻布|赤坂|Roppongi|Azabu|Akasaka|港区|Minato/i, r:[139.7310,35.6628], d:[139.7210,35.6880]},
+    {id:'nakameguro', p:/中目黒|目黒|世田谷|Nakameguro|Meguro|Setagaya/i, r:[139.6987,35.6443], d:[139.6890,35.6810]},
+    {id:'koenji', p:/高円寺|杉並|中野|Koenji|Suginami|Nakano/i, r:[139.6495,35.7052], d:[139.6870,35.7200]},
+    {id:'bunkyo', p:/文京|東京ドーム|飯田橋|九段|市ヶ谷|北の丸|Bunkyo|Tokyo Dome|Iidabashi/i, r:[139.7520,35.7100], d:[139.7450,35.7380]},
+    {id:'north', p:/荒川|足立|北区|板橋|練馬|Arakawa|Adachi|Itabashi|Nerima/i, r:[139.7500,35.7500], d:[139.7460,35.7540]},
+    {id:'east', p:/墨田|江戸川|葛飾|Sumida|Edogawa|Katsushika|江東区|Koto/i, r:[139.8250,35.7200], d:[139.8070,35.7280]}
+  ];
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+  function hashUnit(v, salt){
+    var h = 2166136261 ^ salt;
+    for (var i = 0; i < v.length; i++){ h ^= v.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return ((h >>> 0) % 10000) / 10000;
+  }
+  function anchorFor(e){
+    var loc = [e.area, e.venueName, e.address].filter(Boolean).join(' ');
+    if (SHINKIBA.p.test(loc)) return SHINKIBA;
+    var all = [e.title, e.area, e.venueName, e.address].filter(Boolean).join(' ');
+    for (var i = 0; i < ANCHORS.length; i++) if (ANCHORS[i].p.test(all)) return ANCHORS[i];
+    return ANCHORS.slice().sort(function(a, b){
+      return Math.hypot((e.longitude - a.r[0]) * .82, e.latitude - a.r[1]) - Math.hypot((e.longitude - b.r[0]) * .82, e.latitude - b.r[1]);
+    })[0];
+  }
+  function dioramaCoord(e){
+    var a = anchorFor(e), sc = .0016;
+    var lon = a.d[0] + clamp((e.longitude - a.r[0]) * .24, -.0075, .0075) + (hashUnit(e.id, 17) - .5) * sc;
+    var lat = a.d[1] + clamp((e.latitude - a.r[1]) * .30, -.0055, .0055) + (hashUnit(e.id, 43) - .5) * sc * .72;
+    lon = clamp(lon, 139.691, 139.813); lat = clamp(lat, 35.658, 35.758);
+    if (lon > 139.735 && lon < 139.784 && lat > 35.696 && lat < 35.725){
+      lon = e.longitude >= 139.755 ? 139.787 + (hashUnit(e.id, 71) - .5) * .004 : 139.731 - hashUnit(e.id, 83) * .003;
+    }
+    if (a.id !== 'odaiba' && a.id !== 'shinkiba' && lat < 35.676 && lon > 139.726) lat = 35.678 + hashUnit(e.id, 97) * .004;
+    return [lon, lat];
+  }
+
+  /* ---- 投影：アプリと同じ縮尺（zoom 10.87 × 1.06）で、画面の中心を 139.75, 35.67 に ---- */
+  var K = 512 * Math.pow(2, 10.87) / 360 * 1.06;
+  function my(lat){ return Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI; }
+  var C = [139.75, 35.67], W = 0, H = 0, pan = {x:0, y:0};
+  function px(lon, lat){ return [W / 2 + (lon - C[0]) * K, H / 2 - (my(lat) - my(C[1])) * K]; }
+  function place(img, w, e, s, n){
+    var a = px(w, n), b = px(e, s);
+    img.style.left = a[0] + 'px'; img.style.top = a[1] + 'px'; img.style.width = (b[0] - a[0]) + 'px'; img.style.height = (b[1] - a[1]) + 'px';
+  }
+  function layout(){
+    var r = $('app').getBoundingClientRect(); W = r.width; H = r.height;
+    place($('field'), 139.48, 140.02, 35.32, 36.02);
+    place($('city'), 139.665, 139.835, 35.54, 35.80);
+    place($('frame'), 139.655, 139.845, 35.528, 35.812);
+    renderPins();
+  }
+
+  /* ---- 状態 ---- */
+  var all = [], st = {day:today(), period:clock() >= 18 ? 'night' : 'day', cat:null, sel:null};
+  var pool = [], deck = [], clusters = [];
+
+  function compute(){
+    var day = st.day, hour = clock();
+    pool = all.filter(function(e){ return (!st.cat || e.cat === st.cat) && inPeriod(e, day, st.period, hour); });
+    pool.sort(function(a, b){
+      var o = (single(b) ? 1 : 0) - (single(a) ? 1 : 0); if (o) return o;
+      var l = (LIMITED.test(b.title + b.description) ? 1 : 0) - (LIMITED.test(a.title + a.description) ? 1 : 0); if (l) return l;
+      var p = proximity(a, day, hour) - proximity(b, day, hour); if (p) return p;
+      return (b.popularity || 0) - (a.popularity || 0);
+    });
+    deck = homeDeck(pool, day, hour);
+    clusters = st.cat ? cluster(pool) : deck.map(function(e){ return {id:'pick:' + e.id, ll:e.ll, events:[e], cat:e.cat}; });
+  }
+  function homeDeck(evs, day, hour){
+    var limit = st.cat ? 8 : 6;
+    if (evs.length <= limit) return evs;
+    var ranked = evs.map(function(e, i){
+      var live = isLive(e, day, hour) ? 3 : 0, soon = proximity(e, day, hour) <= 2 ? 1.2 : 0;
+      return {e:e, s:pickScore(e) * (e.feasibility == null ? 1 : e.feasibility) + live + soon + Math.max(0, 1.5 - i * .05)};
+    }).sort(function(a, b){ return b.s - a.s; }).map(function(x){ return x.e; });
+    if (st.cat) return ranked.slice(0, limit);
+    var ids = {}, venues = {}, areas = {}, counts = {}, n = 0;
+    function choose(e){ ids[e.id] = 1; venues[e.venueName] = 1; areas[e.area] = 1; counts[e.cat] = (counts[e.cat] || 0) + 1; n++; }
+    CATS.forEach(function(c){
+      var cand = ranked.filter(function(e){ return e.cat === c.id; });
+      var next = cand.filter(function(e){ return !venues[e.venueName] && !areas[e.area]; })[0] || cand[0];
+      if (next && !ids[next.id]) choose(next);
+    });
+    ranked.forEach(function(e){ if (n < limit && !ids[e.id] && (counts[e.cat] || 0) < 2 && !venues[e.venueName] && !areas[e.area]) choose(e); });
+    ranked.forEach(function(e){ if (n < limit && !ids[e.id]) choose(e); });
+    return ranked.filter(function(e){ return ids[e.id]; }).slice(0, limit);
+  }
+  function cluster(evs){
+    var out = [];
+    evs.forEach(function(e){
+      var c = null;
+      for (var i = 0; i < out.length && !e.pinRequired; i++){
+        if (out[i].pin) continue;
+        if (Math.hypot((out[i].ll[0] - e.ll[0]) * .82, out[i].ll[1] - e.ll[1]) < .0068){ c = out[i]; break; }
+      }
+      if (c){
+        c.events.push(e); c.sx += e.ll[0]; c.sy += e.ll[1]; c.ll = [c.sx / c.events.length, c.sy / c.events.length];
+      } else out.push({id:'c:' + e.id, ll:e.ll.slice(), sx:e.ll[0], sy:e.ll[1], events:[e], pin:!!e.pinRequired});
+    });
+    out.forEach(function(c){
+      var cnt = {}; c.events.forEach(function(e){ cnt[e.cat] = (cnt[e.cat] || 0) + 1; });
+      c.counts = Object.keys(cnt).sort(function(a, b){ return cnt[b] - cnt[a]; });
+      c.cat = c.counts[0];
+    });
+    return out;
+  }
+
+  /* ---- 描画 ---- */
+  function renderPins(){
+    var box = $('pins'), live = liveSet(), html = '', pos = spread();
+    clusters.forEach(function(c, i){
+      var p = pos[i].p, m = CAT[c.cat], e = c.events[0], one = c.events.length === 1, feat = !st.cat;
+      var sel = st.sel && c.events.some(function(x){ return x.id === st.sel; });
+      var lead = sel ? c.events.filter(function(x){ return x.id === st.sel; })[0] : e;
+      var label = one ? e.title : m.label + 'を中心に' + c.events.length + '件';
+      html += '<button type="button" class="pin' + (feat ? ' feat' : '') + (one ? '' : ' multi') + (sel ? ' sel' : '') + '" data-i="' + i + '" style="left:' + p[0].toFixed(1) + 'px;top:' + p[1].toFixed(1) + 'px;--c:' + m.color + ';z-index:' + (sel ? 3 : 1) + '" aria-label="' + esc(label) + '">'
+        + '<span class="gg"></span><span class="gl"></span><span class="b">'
+        + (one || feat ? icon(m.icon) : '<span class="n">' + c.events.length + '<span class="dots">' + c.counts.slice(0, 3).map(function(k){ return '<i style="background:' + CAT[k].color + '"></i>'; }).join('') + '</span></span>')
+        + '</span><span class="t"></span>'
+        + (feat ? '<span class="lb' + (pos[i].left ? ' l' : '') + '" style="top:' + (pos[i].dy || 0) + 'px"><span class="c">' + esc(m.label) + '</span><span class="h">' + esc(lead.title) + '</span><span class="a">' + esc(lead.area) + '</span><span class="s"><i></i>' + (live[lead.id] ? 'LIVE' : dailyTime(lead)) + '</span></span>' : '')
+        + '</button>';
+    });
+    box.innerHTML = html;
+  }
+  /* ピンと吹き出しが重ならないように、少しずつずらす（アプリの spreadProjectedMarkerOffsets の簡易版） */
+  function spread(){
+    var pts = clusters.map(function(c){ var p = px(c.ll[0], c.ll[1]); return {p:p, ll:c.ll}; });
+    for (var it = 0; it < 40; it++){
+      var hit = false;
+      for (var a = 0; a < pts.length; a++) for (var b = a + 1; b < pts.length; b++){
+        var A = pts[a].p, B = pts[b].p, dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy);
+        if (d < 46){
+          hit = true; if (d < .01){ dx = 0; dy = 1; d = 1; }
+          var k = (46 - d) / 2 / d; A[0] -= dx * k; A[1] -= dy * k; B[0] += dx * k; B[1] += dy * k;
+        }
+      }
+      if (!hit) break;
+    }
+    if (st.cat) return pts;
+    var boxes = pts.map(function(t){ return [t.p[0] - 21, t.p[1] - 58, t.p[0] + 21, t.p[1] - 14]; });
+    function ov(r, q){ return Math.max(0, Math.min(r[2], q[2]) - Math.max(r[0], q[0])) * Math.max(0, Math.min(r[3], q[3]) - Math.max(r[1], q[1])); }
+    pts.forEach(function(t, i){
+      var x = t.p[0], y = t.p[1], best = null;
+      var prefer = t.ll[0] >= 139.785 ? [true, false] : [false, true];
+      [0, -40, 40, -76, 76].forEach(function(dy){
+        prefer.forEach(function(left){
+          var r = left ? [x - 19 - 104, y - 62 + dy, x - 19, y - 7 + dy] : [x + 19, y - 62 + dy, x + 19 + 104, y - 7 + dy];
+          var cost = (r[0] < 4 || r[2] > W - 4) ? 1e6 : Math.abs(dy) * 4;
+          boxes.forEach(function(q, j){ if (j !== i) cost += ov(r, q) * 10; });
+          if (!best || cost < best.cost) best = {left:left, dy:dy, cost:cost, r:r};
+        });
+      });
+      t.left = best.left; t.dy = best.dy; boxes.push(best.r);
+    });
+    return pts;
+  }
+  function liveSet(){ var o = {}, h = clock(); all.forEach(function(e){ if (isLive(e, st.day, h)) o[e.id] = 1; }); return o; }
+  function renderCards(){
+    var live = liveSet(), box = $('cards');
+    if (!deck.length){
+      box.innerHTML = '<div class="empty"><span class="ring"></span><b>この時間のイベントは準備中</b><span>別の日付か時間帯を選んでみてください</span></div>';
+      return;
+    }
+    box.innerHTML = deck.map(function(e){
+      var m = CAT[e.cat], lv = live[e.id];
+      return '<button type="button" class="card' + (st.sel === e.id ? ' sel' : '') + '" data-id="' + esc(e.id) + '" style="--c:' + m.color + '">'
+        + '<span class="art">' + icon(m.icon) + '</span><span class="cc">' + icon(m.icon) + '</span><span class="bm" aria-hidden="true">' + icon('bookmark-outline') + '</span>'
+        + '<span class="cp"><span class="h">' + esc(e.title) + '</span><span class="v">' + esc(e.area) + '</span>'
+        + '<span class="s' + (lv ? ' live' : '') + '"><i></i>' + (lv ? 'LIVE' : dailyTime(e)) + '</span></span></button>';
+    }).join('');
+  }
+  function renderRail(){
+    var groups = [{id:null, label:'PICK', icon:'star-four-points', color:'#C8FF46', surface:'#607D00'}].concat(CATS);
+    $('rail').innerHTML = groups.map(function(g){
+      return '<button type="button" data-c="' + (g.id || '') + '" aria-pressed="' + (st.cat === g.id) + '" aria-label="' + g.label + '"><span class="cb" style="background:' + g.surface + ';--c:' + g.color + '">' + icon(g.icon) + '<small>' + g.label + '</small><span class="dot"></span></span></button>';
+    }).join('');
+  }
+  function renderTabs(){
+    var t = $('tabs'); t.classList.toggle('n', st.period === 'night');
+    t.querySelector('[data-p="day"]').textContent = st.day === today() ? 'LIVE' : '昼';
+    t.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.p === st.period); });
+  }
+  function renderDates(){
+    var t = today(), html = '';
+    for (var i = 0; i < 14; i++){
+      var d = t + i, dt = new Date(d * DAY), wd = dt.getUTCDay(), lab = i === 0 ? '今日' : i === 1 ? '明日' : WD[wd];
+      html += '<button type="button" class="d' + (wd === 0 || wd === 6 ? ' we' : '') + (wd === 0 ? ' su' : '') + '" data-d="' + d + '" aria-pressed="' + (d === st.day) + '" aria-label="' + (dt.getUTCMonth() + 1) + '月' + dt.getUTCDate() + '日 ' + lab + '"><small>' + lab + '</small><b>' + dt.getUTCDate() + '</b></button>';
+    }
+    $('dates').innerHTML = html;
+  }
+  function render(){ compute(); renderRail(); renderTabs(); renderCards(); renderPins(); }
+
+  /* ---- 操作 ---- */
+  $('rail').addEventListener('click', function(ev){
+    var b = ev.target.closest('button'); if (!b) return;
+    var c = b.dataset.c || null; st.cat = st.cat === c ? null : c; st.sel = null; render();
+  });
+  $('tabs').addEventListener('click', function(ev){
+    var b = ev.target.closest('button'); if (!b) return; st.period = b.dataset.p; st.sel = null; render(); $('cards').scrollLeft = 0;
+  });
+  $('dates').addEventListener('click', function(ev){
+    var b = ev.target.closest('button'); if (!b) return;
+    st.day = +b.dataset.d; st.sel = null;
+    renderDates(); render(); $('cards').scrollLeft = 0;
+  });
+  $('cal').innerHTML = icon('calendar-month-outline');
+  $('cal').addEventListener('click', function(){ appSheet('カレンダーから先の日付を選ぶのは、アプリでできます。'); });
+  $('cards').addEventListener('click', function(ev){
+    var b = ev.target.closest('.card'); if (!b) return;
+    var e = byId(b.dataset.id); if (!e) return;
+    if (ev.target.closest('.bm')){ appSheet('気になるイベントの保存は、アプリでできます。'); return; }
+    if (st.sel === e.id) detail(e); else { st.sel = e.id; renderCards(); renderPins(); }
+  });
+  $('pins').addEventListener('click', function(ev){
+    var b = ev.target.closest('.pin'); if (!b || moved) return;
+    var c = clusters[+b.dataset.i]; if (!c) return;
+    if (c.events.length === 1) detail(c.events[0]); else list(c);
+  });
+  function byId(id){ for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; return null; }
+
+  /* 地図を少しだけ引っぱれる（アプリと同じく、離すと戻る） */
+  var drag = null, moved = false, rm = matchMedia('(prefers-reduced-motion: reduce)');
+  function setPan(x, y, anim){
+    var w = $('world'); w.style.transition = anim && !rm.matches ? 'transform .5s cubic-bezier(.2,1.2,.4,1)' : 'none';
+    w.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+  }
+  function rubber(v, lim){ var d = Math.abs(v); return Math.sign(v) * lim * (1 - 1 / (d * .55 / lim + 1)); }
+  $('stage').addEventListener('pointerdown', function(ev){ drag = {x:ev.clientX, y:ev.clientY, id:ev.pointerId}; moved = false; });
+  addEventListener('pointermove', function(ev){
+    if (!drag || ev.pointerId !== drag.id) return;
+    var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+    if (!moved && Math.hypot(dx, dy) > 6){ moved = true; $('stage').classList.add('drag'); }
+    if (moved) setPan(rubber(dx, 70), rubber(dy, 90), false);
+  });
+  function end(){ if (!drag) return; drag = null; $('stage').classList.remove('drag'); setPan(0, 0, true); setTimeout(function(){ moved = false; }, 0); }
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+
+  /* ---- シート ---- */
+  var lastFocus = null;
+  /* iPhoneの戻るスワイプでシートを閉じる */
+  /* 履歴の操作が許されない環境（埋め込み表示など）でも止まらないようにする */
+  var histOK = true;
+  function hState(){ try { return histOK ? history.state : null; } catch (e) { return null; } }
+  function hPush(st){ if (!histOK) return; try { history.pushState(st, ''); } catch (e) { histOK = false; } }
+  function hRep(st){ if (!histOK) return; try { history.replaceState(st, ''); } catch (e) { histOK = false; } }
+  function open(html){
+    var was = $('scrim').classList.contains('on');
+    if (!was){ lastFocus = document.activeElement; hPush({sheet:1}); }
+    $('sheet').innerHTML = '<div class="grab"></div><button class="x" type="button" aria-label="閉じる">' + icon('close') + '</button>' + html;
+    $('scrim').removeAttribute('inert'); $('scrim').removeAttribute('aria-hidden'); $('scrim').classList.add('on'); $('sheet').scrollTop = 0;
+    document.querySelectorAll('.stage,.top,.bottom').forEach(function(n){ n.setAttribute('inert', ''); });
+    $('sheet').querySelector('.x').focus({preventScroll:true});
+  }
+  function close(fromPop){
+    if (!$('scrim').classList.contains('on')) return;
+    if (fromPop !== true && hState() && hState().sheet){ history.back(); return; }
+    $('scrim').classList.remove('on'); $('scrim').setAttribute('inert', ''); $('scrim').setAttribute('aria-hidden', 'true');
+    document.querySelectorAll('.stage,.top,.bottom').forEach(function(n){ n.removeAttribute('inert'); }); var t = lastFocus && document.contains(lastFocus) ? lastFocus : document.querySelector('.card.sel') || document.querySelector('.card');
+    if (t && t.focus) t.focus({preventScroll:true}); else if (document.activeElement) document.activeElement.blur(); }
+  $('scrim').addEventListener('click', function(ev){
+    if (ev.target === $('scrim') || ev.target.closest('.x')) return close();
+    var b = ev.target.closest('[data-ev]'); if (b){ var e = byId(b.dataset.ev); if (e) detail(e); }
+  });
+  addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && $('scrim').classList.contains('on')) close(); });
+  addEventListener('popstate', function(){ close(true); });
+  function md(ms){ var d = new Date(ms + JST); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate(); }
+  function schedule(e){
+    var r = dayRange(e);
+    if (r.s === r.e || single(e)) return md(e.s) + '　' + dailyTime(e);
+    return md(e.s) + '〜' + md(e.e) + '　' + dailyTime(e) + (e.wk ? '（毎週' + e.wk.map(function(i){ return WD[i]; }).join('・') + '）' : '');
+  }
+  function detail(e){
+    var m = CAT[e.cat], u = safeUrl(e.officialUrl), price = e.priceType === 'free' ? '無料' : (e.priceText || '公式サイトで確認');
+    var desc = String(e.description || '').replace(/\s+/g, ' ').slice(0, 140);
+    open('<span class="cat" style="--c:' + m.color + '"><span>' + icon(m.icon) + '</span>' + m.label + '</span>'
+      + '<h2>' + esc(e.title) + '</h2>'
+      + '<dl><dt>日時</dt><dd>' + esc(schedule(e)) + '</dd><dt>場所</dt><dd>' + esc(e.venueName) + '<br><small style="color:#A7A9BF">' + esc(e.area) + '</small></dd><dt>料金</dt><dd>' + esc(price) + '</dd></dl>'
+      + (desc ? '<p class="desc">' + esc(desc) + (e.description.length > 140 ? '…' : '') + '</p>' : '')
+      + '<div class="btns">' + (u ? '<a class="go" href="' + esc(u) + '" target="_blank" rel="noopener">公式サイトで確認 ' + icon('open-in-new') + '</a>' : '')
+      + '<a class="cta" href="' + STORE + '">アプリならイベントの保存や道案内ができます</a></div>'
+      + '<p class="note">日時や料金は変わることがあります。出かける前に公式サイトで確かめてください。</p>'
+      + '<p class="src">情報元：' + esc(e.sourceName || '') + '</p>');
+  }
+  function list(c){
+    var m = CAT[c.cat];
+    open('<span class="cat" style="--c:' + m.color + '"><span>' + icon(m.icon) + '</span>' + esc(c.events[0].area) + '</span><h2>このあたりで ' + c.events.length + '件</h2><ul>'
+      + c.events.map(function(e){ var k = CAT[e.cat]; return '<li><button type="button" data-ev="' + esc(e.id) + '"><span class="ic" style="--c:' + k.color + '">' + icon(k.icon) + '</span><span><b>' + esc(e.title) + '</b><small>' + esc(e.venueName) + '　' + dailyTime(e) + '</small></span></button></li>'; }).join('')
+      + '</ul><p class="note">アプリでは、このエリアの本物の地図で場所を確かめられます。</p>');
+  }
+  function appSheet(msg){
+    open('<h2 style="margin-top:4px">' + esc(msg) + '</h2><div class="btns"><a class="cta" href="' + STORE + '">App Storeで見る（無料）</a></div><p class="note">ブラウザ版は、地図とイベントを見るだけのお試しです。</p>');
+  }
+
+  /* ---- 読み込み ---- */
+  function weekly(e){ var m = /毎週[（(]?([日月火水木金土・、]+)/.exec(e.title); if (!m) return null; return m[1].replace(/[・、]/g, '').split('').map(function(c){ return WD.indexOf(c); }); }
+  function iso(v){ return typeof v === 'string' && /T.*(Z|[+-]\d\d:?\d\d)$/.test(v); }
+  var srcInfo = '';
+  $('info').addEventListener('click', function(){
+    open('<h2 style="margin-top:4px">ブラウザ版のお試しについて</h2><p class="desc">TOKYO PULSEの地図を、ブラウザで少しだけ触れるページです。アプリと同じデータから、今やっているイベントと今夜のイベントを出しています。保存や道案内、ほかの日付の絞り込みは、アプリでできます。</p><div class="btns"><a class="cta" href="' + STORE + '">App Storeで見る（無料）</a></div>' + srcInfo);
+  });
+  addEventListener('resize', layout);
+  var shownDay = today();
+  function tick(){
+    var t = today();
+    if (t !== shownDay){
+      if (st.day < t) st.day = t;
+      if (st.day === t) st.period = clock() >= 18 ? 'night' : 'day';
+      shownDay = t; st.sel = null; renderDates();
+    }
+    if (all.length){
+      /* 描き直してもフォーカスの位置を保つ */
+      var a = document.activeElement, key = null;
+      if (a && a.dataset){ ['id','c','d'].forEach(function(k){ if (!key && a.dataset[k] != null) key = '[data-' + k + '="' + CSS.escape(a.dataset[k]) + '"]'; }); }
+      render();
+      if (key){ var n = document.querySelector(key); if (n) n.focus({preventScroll:true}); }
+    }
+  }
+  setInterval(tick, 60000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) tick(); });
+  addEventListener('pageshow', tick);
+  renderDates(); renderRail(); renderTabs(); layout();
+  /* 手元の写し（events.js）ですぐに描き、最新のフィードが取れたら差し替える */
+  var shownGen = 0;
+  function ingest(d){
+    var evs = d && Array.isArray(d.events) ? d.events : [];
+    var next = evs.filter(function(e){
+      return e && !e.isDemo && typeof e.id === 'string' && typeof e.title === 'string' && typeof e.venueName === 'string'
+        && iso(e.startsAt) && iso(e.endsAt) && Number.isFinite(e.latitude) && Number.isFinite(e.longitude);
+    }).map(function(e){
+      e.s = Date.parse(e.startsAt); e.e = Date.parse(e.endsAt); e.description = typeof e.description === 'string' ? e.description : '';
+      e.area = typeof e.area === 'string' ? e.area : ''; e.wk = weekly(e); return e;
+    }).filter(function(e){ return e.e > e.s && eligible(e); });
+    if (!next.length) return false;
+    all = next;
+    all.forEach(function(e){ e.cat = category(e); e.ll = dioramaCoord(e); });
+    var at = Array.isArray(d.attributions) ? d.attributions.filter(function(a){ return typeof a === 'string'; }).join(' ／ ') : '';
+    var gen = Date.parse(d.generatedAt), used = {};
+    shownGen = gen || 0;
+    all.forEach(function(e){ used[e.sourceName] = 1; });
+    var srcs = (Array.isArray(d.sources) ? d.sources : []).filter(function(x){ return x && used[x.name]; });
+    srcInfo = '<div class="src">' + (at ? '情報元：' + esc(at) : '') + (gen ? '（' + md(gen) + ' 更新）' : '')
+      + (srcs.length ? '<ul style="margin-top:6px">' + srcs.map(function(x){
+          var u = safeUrl(x.datasetUrl), name = u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(x.name) + '</a>' : esc(x.name);
+          var lic = x.license === 'CC BY 4.0' ? '（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>、要約して掲載）' : (typeof x.license === 'string' ? '（' + esc(x.license) + '）' : '');
+          return '<li style="padding:2px 0">' + name + lic + '</li>';
+        }).join('') + '</ul>' : '') + '</div>';
+    $('status').hidden = true;
+    var keep = st.sel; render(); if (keep && byId(keep)){ st.sel = keep; renderCards(); renderPins(); }
+    return true;
+  }
+  var hasSnap = false;
+  /* 写しの中身がすべて終わっていたら、写しが無いものとして扱う */
+  try { hasSnap = window.TP_SNAPSHOT ? ingest(window.TP_SNAPSHOT) && all.some(function(e){ return e.e > Date.now(); }) : false; } catch (err) { hasSnap = false; }
+  var ac = window.AbortController ? new AbortController() : null, to = setTimeout(function(){ if (ac) ac.abort(); }, 12000);
+  fetch(FEED, ac ? {signal:ac.signal, cache:'no-cache'} : {cache:'no-cache'}).then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(function(d){
+    clearTimeout(to);
+    var gen = Date.parse(d && d.generatedAt);
+    if (!hasSnap || !shownGen || (gen && gen >= shownGen)) ingest(d);
+  }).catch(function(){
+    clearTimeout(to);
+    if (!hasSnap){ $('status').hidden = false; $('status').textContent = 'イベントを読み込めませんでした。時間をおいて、開き直してください。'; }
+  });
+})();
+</script>
+</body>
+</html>
