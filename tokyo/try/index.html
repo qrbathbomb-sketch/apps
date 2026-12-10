@@ -199,6 +199,7 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
 </div>
 
 <script src="../../inapp.js"></script>
+<script src="../../sfx.js"></script>
 <script src="events.js"></script>
 <script>
 (function(){
@@ -446,7 +447,7 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
       var sel = st.sel && c.events.some(function(x){ return x.id === st.sel; });
       var lead = sel ? c.events.filter(function(x){ return x.id === st.sel; })[0] : e;
       var label = one ? e.title : m.label + 'を中心に' + c.events.length + '件';
-      html += '<button type="button" class="pin' + (feat ? ' feat' : '') + (one ? '' : ' multi') + (sel ? ' sel' : '') + '" data-i="' + i + '" style="left:' + p[0].toFixed(1) + 'px;top:' + p[1].toFixed(1) + 'px;--c:' + m.color + ';z-index:' + (sel ? 3 : 1) + '" aria-label="' + esc(label) + '">'
+      html += '<button type="button" data-sfx="none" class="pin' + (feat ? ' feat' : '') + (one ? '' : ' multi') + (sel ? ' sel' : '') + '" data-i="' + i + '" style="left:' + p[0].toFixed(1) + 'px;top:' + p[1].toFixed(1) + 'px;--c:' + m.color + ';z-index:' + (sel ? 3 : 1) + '" aria-label="' + esc(label) + '">'
         + '<span class="gg"></span><span class="gl"></span><span class="b">'
         + (one || feat ? icon(m.icon) : '<span class="n">' + c.events.length + '<span class="dots">' + c.counts.slice(0, 3).map(function(k){ return '<i style="background:' + CAT[k].color + '"></i>'; }).join('') + '</span></span>')
         + '</span><span class="t"></span>'
@@ -546,6 +547,7 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
   });
   $('pins').addEventListener('click', function(ev){
     var b = ev.target.closest('.pin'); if (!b || moved) return;
+    if (window.SFX) SFX.tap();
     var c = clusters[+b.dataset.i]; if (!c) return;
     if (c.events.length === 1) detail(c.events[0]); else list(c);
   });

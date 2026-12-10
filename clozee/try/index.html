@@ -227,7 +227,7 @@ h1:focus{outline:none}
     <h3>実寸（平置き）</h3>
     <div class="vals" id="vals"></div>
     <div class="act">
-      <button type="button" class="reg" id="reg"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5L3 6.5l2 4.5 2-1V20h10V10l2 1 2-4.5-5.5-3c-.5 1.7-1.9 2.8-3.5 2.8S9 5.2 8.5 3.5z"/></svg>登録</button>
+      <button type="button" class="reg" id="reg" data-sfx="none"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5L3 6.5l2 4.5 2-1V20h10V10l2 1 2-4.5-5.5-3c-.5 1.7-1.9 2.8-3.5 2.8S9 5.2 8.5 3.5z"/></svg>登録</button>
       <button type="button" class="ic" data-app="copy" aria-label="数値をコピー"><svg viewBox="0 0 24 24" fill="none" stroke="#16181d" stroke-width="1.6" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button>
       <button type="button" class="ic" data-app="share" aria-label="共有"><svg viewBox="0 0 24 24" fill="none" stroke="#16181d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v9h14v-9h-1"/></svg></button>
     </div>
@@ -286,7 +286,7 @@ h1:focus{outline:none}
   <div class="flash" id="flash"></div>
   <div class="top"><button type="button" class="x" id="camX" aria-label="閉じる"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="ttl">撮影</span><span style="width:44px"></span></div>
   <p class="guide">服を平らに置き、<wbr>横に定規を置いて、<wbr>真上から撮ります。</p>
-  <button type="button" class="shut" id="shut" aria-label="撮影する"></button>
+  <button type="button" class="shut" id="shut" data-sfx="none" aria-label="撮影する"></button>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><img id="tImg" alt=""><p id="tMsg"></p></div>
@@ -307,6 +307,7 @@ h1:focus{outline:none}
 </div>
 
 <script src="../../inapp.js"></script>
+<script src="../../sfx.js"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -404,7 +405,7 @@ h1:focus{outline:none}
     clearTimeout(capT); capBusy = false; $('cam2').classList.remove('on'); modal($('cam2'), false); if (camOpener) camOpener.focus(); }
   $('camX').addEventListener('click', camClose);
   $('shut').addEventListener('click', function(){
-    if (capBusy) return; capBusy = true;
+    if (capBusy) return; capBusy = true; if (window.SFX) SFX.shutter();
     var f = $('flash'); f.classList.add('go'); requestAnimationFrame(function(){ requestAnimationFrame(function(){ f.classList.remove('go'); }); });
     capT = setTimeout(function(){
       capBusy = false; $('cam2').classList.remove('on'); modal($('cam2'), false);
@@ -472,7 +473,7 @@ h1:focus{outline:none}
       var s = {k:k, p:p, line:ln, h:[], ref:isRef};
       [0,1].forEach(function(j){
         var h = document.createElement('div'); h.className = 'h' + (isRef ? ' ref' : ''); h.tabIndex = visible ? 0 : -1;
-        h.setAttribute('role', 'button'); h.dataset.end = j ? '終わり' : '始まり'; hs.appendChild(h); s.h.push(h); bindHandle(h, s, j);
+        h.setAttribute('role', 'button'); h.dataset.sfx = 'none'; h.dataset.end = j ? '終わり' : '始まり'; hs.appendChild(h); s.h.push(h); bindHandle(h, s, j);
       });
       var lb = document.createElement('div'); lb.className = 'lb' + (isRef ? ' ref' : ''); hs.appendChild(lb); s.lb = lb;
       segs.push(s);
@@ -525,7 +526,8 @@ h1:focus{outline:none}
       if (e.pointerId !== pid) return;
       var r = photo.getBoundingClientRect();
       s.p[j] = [clamp((e.clientX - r.left) / r.width), clamp((e.clientY - r.top) / r.height)];
-      layout(); values();
+      var was = $('vals').textContent; layout(); values();
+      if (window.SFX && $('vals').textContent !== was) SFX.tick();
     });
     function up(e){ if (e.pointerId === pid){ pid = null; h.style.cursor = ''; } }
     h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
@@ -576,6 +578,7 @@ h1:focus{outline:none}
     }
     openDetail(it, 'replace');
     toast(it.src, '衣服に登録しました');
+    if (window.SFX) SFX.done();
   });
   function pad(n){ return 'No.' + ('00' + n).slice(-3); }
   var DIA = {
