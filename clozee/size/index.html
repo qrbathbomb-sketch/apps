@@ -74,6 +74,7 @@ footer{margin-top:28px;font-size:12px;color:var(--dim)}
   <img src="../icon.png" alt="">
   <p>手持ちの服を測るのが面倒なら<small>Clozee（無料・iPhone）　床に置いて撮るだけで、肩幅・身幅・着丈・袖丈を自動で採寸</small></p>
 </a>
+<p style="margin:10px 0 0 72px;font-size:13px"><a href="https://apps.apple.com/jp/app/id6817004959?pt=129221703&ct=site-size&mt=8" style="color:var(--dim)">App Storeで見る →</a></p>
 <section class="about">
 <h2>古着のサイズは、タグより実寸で比べる</h2>
 <p>服のタグのサイズは、着る人の体の寸法を表したもので、服そのものの寸法ではありません。年代やブランドで、ゆとりの入れ方が違います。そのため、同じ「L」でも実寸は大きく変わります。手持ちのちょうどいい1着を測っておけば、通販やフリマでもサイズで失敗しにくくなります。</p>
@@ -155,7 +156,7 @@ function judge(){
   s.innerHTML=`<b>${head}</b><br>${big.length?big.join('、')+'。':'すべての項目が、基準の1着との差2cm以内です。'}`;
 }
 $('paste').addEventListener('input',e=>{
-  const p=parse(e.target.value);for(const k of auto)delete item[k];auto=new Set(Object.keys(p).filter(k=>!manual.has(k)));for(const k of auto)item[k]=p[k];
+  const p=parse(e.target.value);if(e.inputType==='insertFromPaste'||!e.target.value){item={};auto=new Set();manual=new Set()}for(const k of auto)delete item[k];auto=new Set(Object.keys(p).filter(k=>!manual.has(k)));for(const k of auto)item[k]=p[k];
   const keys=Object.keys(p);$('parsed').textContent=keys.length?'読み取り：'+keys.map(k=>`${k} ${p[k]}cm`).join('、'):(e.target.value?'数字を読み取れませんでした。表に直接入力してください。':'');
   render();
 });

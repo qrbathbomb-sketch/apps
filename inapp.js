@@ -7,7 +7,8 @@
   function bind(btn,url){
     btn.addEventListener('click',function(){
       var t=url||location.href;
-      (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){btn.textContent='コピーしました'},function(){prompt('このURLをコピーしてください',t)});
+      btn.setAttribute('aria-live','polite');
+      (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){btn.textContent='コピーしました'},function(){prompt(t.charAt(0)==='@'?'このIDをコピーしてください':'このURLをコピーしてください',t)});
     });
   }
   var copy=document.getElementById('copy');
