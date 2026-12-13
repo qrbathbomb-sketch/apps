@@ -27,6 +27,7 @@ h1{font-size:34px;font-weight:600;line-height:1.1;margin:0;letter-spacing:.06em}
 .get{display:block;text-align:center;background:var(--ink);color:var(--bg);text-decoration:none;font-size:18px;padding:16px;border-radius:999px;letter-spacing:.08em}
 .get small{display:block;font-size:12px;opacity:.7;letter-spacing:.04em}
 .alt{display:block;text-align:center;color:var(--dim);font-size:14px;margin-top:10px}
+.alt[hidden],.itip[hidden]{display:none!important}
 .tip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin:18px 0 0;font-size:14px;color:var(--dim)}
 .tip button{font:inherit;font-size:14px;color:var(--acc);background:none;border:0;padding:6px 0;text-decoration:underline;cursor:pointer}
 .shots{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:34px -22px 0;padding:0 22px 8px}
@@ -37,6 +38,11 @@ dd{margin:2px 0 0;color:var(--dim);font-size:15px}
 footer{margin-top:40px;font-size:13px;color:var(--dim)}
 footer a{color:var(--dim)}
 </style>
+<link rel="canonical" href="https://takokurage.jp/sake/">
+<meta property="og:url" content="https://takokurage.jp/sake/">
+<meta property="og:site_name" content="たこくらげ">
+<meta property="og:type" content="website">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "さけマップ", "operatingSystem": "iOS", "applicationCategory": "LifestyleApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "url": "https://takokurage.jp/sake/", "downloadUrl": "https://apps.apple.com/jp/app/id6837936887", "author": {"@type": "Person", "name": "たこくらげ"}, "description": "飲んだ日本酒や焼酎のラベルを撮るだけ。銘柄・蔵元・産地を読み取り、日本地図の県があなたのお酒の写真で埋まっていきます。無料のiPhoneアプリ。"}</script>
 </head>
 <body>
 <main>
@@ -44,8 +50,8 @@ footer a{color:var(--dim)}
   <p class="lead">飲んだお酒のラベルで、<br>日本地図を埋めていく。</p>
   <p class="sub">日本酒と焼酎のラベルを撮るだけで、銘柄・蔵元・産地を読み取って記録します。</p>
 
-  <a class="get" href="https://apps.apple.com/jp/app/id6837936887">App Storeで入手<small>無料・iPhone</small></a>
-  <a class="alt" data-ios-only hidden href="itms-apps://apps.apple.com/app/id6837936887">開かないときは、こちらからApp Storeへ</a>
+  <a class="get" href="https://apps.apple.com/jp/app/id6837936887?pt=129221703&ct=site-sake&mt=8">App Storeで入手<small>無料・iPhone</small></a>
+  <a class="alt" data-ios-only hidden href="itms-apps://apps.apple.com/app/id6837936887?pt=129221703&ct=site-sake&mt=8">開かないときは、こちらからApp Storeへ</a>
   <p class="tip" data-inapp hidden>TikTokやInstagramの中では、App Storeが開かないことがあります。右上の「…」から「ブラウザで開く」を選ぶか、<button id="copy" type="button">このページのURLをコピー</button>してSafariに貼り付けてください。</p>
 
   <div class="shots">
@@ -61,9 +67,9 @@ footer a{color:var(--dim)}
     <dt>日本酒も焼酎も</dt><dd>それぞれに地図とログがあり、題字をタップで切り替わります。</dd>
   </dl>
 
-  <p class="tip">アプリを入れる前に、<a href="map/" style="color:var(--acc)">日本酒の都道府県制覇マップ</a>をブラウザで作れます。</p>
+  <p class="tip">アプリを入れる前に、<a href="try/" style="color:var(--acc)">ラベル写真で県が埋まっていく様子</a>をブラウザで試せます。<a href="map/" style="color:var(--acc)">日本酒の都道府県制覇マップ</a>も作れます。</p>
 
-  <footer>お酒は20歳になってから。<br><a href="https://qrbathbomb-sketch.github.io/sakemap-support/">サポート</a>・<a href="https://qrbathbomb-sketch.github.io/sakemap-support/privacy.html">プライバシー</a></footer>
+  <footer>お酒は20歳になってから。<br><a href="https://qrbathbomb-sketch.github.io/sakemap-support/">サポート</a>・<a href="https://qrbathbomb-sketch.github.io/sakemap-support/privacy.html">プライバシー</a><br><a href="../" style="color:inherit">ほかのアプリも見る →</a><br><a href="../work/" style="color:inherit">iPhoneアプリの制作について →</a></footer>
 </main>
 <script src="../inapp.js"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "97ae6a71f15a4e1186e281ed5e542213"}'></script><!-- End Cloudflare Web Analytics -->

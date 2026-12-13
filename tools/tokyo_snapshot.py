@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """TOKYO PULSE お試し版のイベント写し(tokyo/try/events.js)を作り直す。
-公開フィードを取得し、今日から8日分の東京中心部のイベントだけを残す。
+公開フィードを取得し、今日から14日分の東京中心部のイベントだけを残す。
 公開前に毎回実行する:  python3 tools/tokyo_snapshot.py
 """
 import json, datetime, urllib.request, pathlib
@@ -14,7 +14,7 @@ d = json.load(urllib.request.urlopen(urllib.request.Request(FEED, headers={'User
 JST = datetime.timezone(datetime.timedelta(hours=9))
 now = datetime.datetime.now(JST)
 start = now.replace(hour=0, minute=0, second=0, microsecond=0)
-end = start + datetime.timedelta(days=8)
+end = start + datetime.timedelta(days=14)
 out = []
 for e in d['events']:
     try: s, en = p(e['startsAt']), p(e['endsAt'])

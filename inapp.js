@@ -4,9 +4,13 @@
   var ios=/iPhone|iPad|iPod/.test(ua);
   document.querySelectorAll('[data-inapp]').forEach(function(el){el.hidden=!inApp});
   document.querySelectorAll('[data-ios-only]').forEach(function(el){el.hidden=!ios});
+  function bind(btn,url){
+    btn.addEventListener('click',function(){
+      var t=url||location.href;
+      (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){btn.textContent='コピーしました'},function(){prompt('このURLをコピーしてください',t)});
+    });
+  }
   var copy=document.getElementById('copy');
-  if(copy)copy.addEventListener('click',function(){
-    var t=location.href;
-    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){copy.textContent='コピーしました'},function(){prompt('このURLをコピーしてください',t)});
-  });
+  if(copy)bind(copy);
+  document.querySelectorAll('[data-copy-url]').forEach(function(b){bind(b,b.getAttribute('data-copy-url'))});
 })();

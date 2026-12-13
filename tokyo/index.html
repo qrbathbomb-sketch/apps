@@ -26,6 +26,7 @@ h1{font-size:30px;font-weight:800;letter-spacing:.04em;margin:0;line-height:1.1}
 .get{display:block;text-align:center;background:var(--acc);color:#050913;text-decoration:none;font-weight:800;font-size:18px;padding:16px;border-radius:999px}
 .get small{display:block;font-size:12px;font-weight:600;opacity:.75}
 .alt{display:block;text-align:center;color:var(--dim);font-size:14px;margin-top:10px}
+.alt[hidden],.itip[hidden]{display:none!important}
 .tip{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:18px 0 0;font-size:14px;color:var(--dim)}
 .tip button{font:inherit;font-size:14px;color:var(--acc);background:none;border:0;padding:6px 0;text-decoration:underline;cursor:pointer}
 .shots{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:34px -22px 0;padding:0 22px 8px}
@@ -35,6 +36,11 @@ li{padding:12px 0;border-bottom:1px solid var(--line);color:var(--dim);font-size
 li b{color:var(--ink);display:block;font-size:16px}
 footer{margin-top:36px;font-size:13px;color:var(--dim)}
 </style>
+<link rel="canonical" href="https://takokurage.jp/tokyo/">
+<meta property="og:url" content="https://takokurage.jp/tokyo/">
+<meta property="og:site_name" content="たこくらげ">
+<meta property="og:type" content="website">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "TOKYO PULSE", "operatingSystem": "iOS", "applicationCategory": "TravelApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "url": "https://takokurage.jp/tokyo/", "downloadUrl": "https://apps.apple.com/jp/app/id6804466719", "author": {"@type": "Person", "name": "たこくらげ"}, "description": "今日どこ行こう？東京23区で開催中のイベントが、地図の上のピンになって見つかる。無料・登録なしのiPhoneアプリ。"}</script>
 </head>
 <body>
 <main>
@@ -42,8 +48,8 @@ footer{margin-top:36px;font-size:13px;color:var(--dim)}
   <p class="lead">予定が白紙の日に。<br>今日の東京の<em>「なんか楽しそう」</em>を地図で。</p>
   <p class="sub">東京23区で開催中のイベントが、地図の上のピンになって見つかります。</p>
 
-  <a class="get" href="https://apps.apple.com/jp/app/id6804466719">App Storeで入手<small>無料・登録なし・iPhone</small></a>
-  <a class="alt" data-ios-only hidden href="itms-apps://apps.apple.com/app/id6804466719">開かないときは、こちらからApp Storeへ</a>
+  <a class="get" href="https://apps.apple.com/jp/app/id6804466719?pt=129221703&ct=site-tokyo&mt=8">App Storeで入手<small>無料・登録なし・iPhone</small></a>
+  <a class="alt" data-ios-only hidden href="itms-apps://apps.apple.com/app/id6804466719?pt=129221703&ct=site-tokyo&mt=8">開かないときは、こちらからApp Storeへ</a>
   <p class="tip" data-inapp hidden>TikTokやInstagramの中では、App Storeが開かないことがあります。右上の「…」から「ブラウザで開く」を選ぶか、<button id="copy" type="button">このページのURLをコピー</button>してSafariに貼り付けてください。</p>
 
   <div class="shots">
@@ -59,7 +65,7 @@ footer{margin-top:36px;font-size:13px;color:var(--dim)}
     <li><b>「いつ」と「なにする？」で探す</b>日付と、昼か夜か、気分で絞り込めます。</li>
     <li><b>今日しかないもの</b>その日だけの催しを、いちばん上に出します。</li>
   </ul>
-  <footer>アカウント登録なしで使えます。<br><a href="../" style="color:inherit">ほかのアプリも見る →</a></footer>
+  <footer>アカウント登録なしで使えます。<br><a href="../" style="color:inherit">ほかのアプリも見る →</a><br><a href="../work/" style="color:inherit">iPhoneアプリの制作について →</a></footer>
 </main>
 <script src="../inapp.js"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "97ae6a71f15a4e1186e281ed5e542213"}'></script><!-- End Cloudflare Web Analytics -->

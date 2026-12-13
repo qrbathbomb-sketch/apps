@@ -25,6 +25,7 @@ h1{font-size:30px;font-weight:700;margin:0;line-height:1.1;letter-spacing:.02em}
 .get{display:block;text-align:center;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;font-size:18px;padding:16px;border-radius:999px}
 .get small{display:block;font-size:12px;font-weight:500;opacity:.75}
 .alt{display:block;text-align:center;color:var(--dim);font-size:14px;margin-top:10px}
+.alt[hidden],.itip[hidden]{display:none!important}
 .tip{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:18px 0 0;font-size:14px;color:var(--dim);background:#fff}
 .tip button{font:inherit;font-size:14px;color:var(--ink);background:none;border:0;padding:6px 0;text-decoration:underline;cursor:pointer}
 .shots{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:34px -22px 0;padding:0 22px 8px}
@@ -34,6 +35,11 @@ li{padding:12px 0;border-bottom:1px solid var(--line);color:var(--dim);font-size
 li b{color:var(--ink);display:block;font-size:16px}
 footer{margin-top:36px;font-size:13px;color:var(--dim)}
 </style>
+<link rel="canonical" href="https://takokurage.jp/clozee/">
+<meta property="og:url" content="https://takokurage.jp/clozee/">
+<meta property="og:site_name" content="たこくらげ">
+<meta property="og:type" content="website">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Clozee", "operatingSystem": "iOS", "applicationCategory": "LifestyleApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "url": "https://takokurage.jp/clozee/", "downloadUrl": "https://apps.apple.com/jp/app/id6817004959", "author": {"@type": "Person", "name": "たこくらげ"}, "description": "服を床に置いて撮るだけで、肩幅・身幅・着丈・袖丈を自動で測るiPhoneアプリ。手持ちの服と通販の服のサイズを比べたり、メルカリの出品文と採寸画像も作れます。無料。"}</script>
 </head>
 <body>
 <main>
@@ -41,8 +47,8 @@ footer{margin-top:36px;font-size:13px;color:var(--dim)}
   <p class="lead">置いて撮るだけで、服を採寸。<br>古着のサイズで、もう失敗しない。</p>
   <p class="sub">定規を一緒に写すだけで、肩幅・身幅・着丈・袖丈を自動で測ります。</p>
 
-  <a class="get" href="https://apps.apple.com/jp/app/id6817004959">App Storeで入手<small>無料・iPhone</small></a>
-  <a class="alt" data-ios-only hidden href="itms-apps://apps.apple.com/app/id6817004959">開かないときは、こちらからApp Storeへ</a>
+  <a class="get" href="https://apps.apple.com/jp/app/id6817004959?pt=129221703&ct=site-clozee&mt=8">App Storeで入手<small>無料・iPhone</small></a>
+  <a class="alt" data-ios-only hidden href="itms-apps://apps.apple.com/app/id6817004959?pt=129221703&ct=site-clozee&mt=8">開かないときは、こちらからApp Storeへ</a>
   <p class="tip" data-inapp hidden>TikTokやInstagramの中では、App Storeが開かないことがあります。右上の「…」から「ブラウザで開く」を選ぶか、<button id="copy" type="button">このページのURLをコピー</button>してSafariに貼り付けてください。</p>
 
   <div class="shots">
@@ -53,13 +59,14 @@ footer{margin-top:36px;font-size:13px;color:var(--dim)}
     <img src="05.jpg" alt="アプリの画面" loading="lazy">
   </div>
 
-  <p class="tip">アプリを入れる前に、ブラウザで試せます。<br><a href="try/" style="color:inherit;font-weight:700">置いて撮る採寸を試す</a>　見本の写真で、線を動かして測れます。<br><a href="size/" style="color:inherit;font-weight:700">古着のサイズ判定</a>　出品文を貼るだけで、手持ちの1着とのcm差が分かります。</p>
+  <p class="tip">アプリを入れる前に、ブラウザで試せます。<br><a href="try/" style="color:inherit;font-weight:700">置いて撮る採寸を試す</a>　見本の写真で、線を動かして測れます。</p>
+  <p class="tip">アプリとは別に、ブラウザだけで使える<a href="size/" style="color:inherit;font-weight:700">古着のサイズ判定</a>もあります。出品文を貼るだけで、手持ちの1着とのcm差が分かります。</p>
   <ul>
     <li><b>置いて撮るだけで採寸</b>線の端をドラッグすれば、その場で直せます。</li>
     <li><b>通販の服と比べる</b>買う前に、手持ちのいちばん似た服とサイズを並べて見られます。</li>
     <li><b>メルカリの出品に</b>測った数字入りの出品文と、採寸画像を作れます。</li>
   </ul>
-  <footer>アカウント登録なしで使えます。<br><a href="../" style="color:inherit">ほかのアプリも見る →</a></footer>
+  <footer>アカウント登録なしで使えます。<br><a href="../" style="color:inherit">ほかのアプリも見る →</a><br><a href="../work/" style="color:inherit">iPhoneアプリの制作について →</a></footer>
 </main>
 <script src="../inapp.js"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "97ae6a71f15a4e1186e281ed5e542213"}'></script><!-- End Cloudflare Web Analytics -->

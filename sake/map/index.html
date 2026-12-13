@@ -51,6 +51,9 @@ footer a{color:var(--sub)}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "日本酒 都道府県制覇マップ", "url": "https://takokurage.jp/sake/map/", "applicationCategory": "LifestyleApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "description": "飲んだ日本酒・焼酎の県をタップして、都道府県制覇マップを画像でシェア。"}</script>
 <link rel="canonical" href="https://takokurage.jp/sake/map/">
+<meta property="og:url" content="https://takokurage.jp/sake/map/">
+<meta property="og:site_name" content="たこくらげ">
+<meta property="og:type" content="website">
 </head>
 <body>
 <main>
@@ -104,14 +107,21 @@ const dec=s=>{const r=new Set();try{let v=[...s].reduce((a,c)=>a*36n+BigInt(pars
 const fromHash=location.hash.slice(1);
 mode=fromHash.startsWith('s.')?'shochu':fromHash?'sake':(localStorage.getItem('sakemap.mode')||'sake');
 const code=fromHash.replace(/^s\./,'');
-on=code?dec(code):dec(localStorage.getItem(L[mode].key)||'');
+const own=localStorage.getItem(L[mode].key)||'';
+on=code?dec(code):dec(own);
+// 自分の記録がある端末で、違う地図のURLを開いたときは見るだけにして、記録を上書きしない
+const stored=localStorage.getItem(L[mode].key);
+const encOf=x=>{let v=0n;x.forEach(i=>v|=1n<<BigInt(i-1));return v.toString(36)};
+let viewing=!!code&&stored!==null&&encOf(on)!==encOf(dec(stored));
 const els={};
 M.p.forEach(p=>{const e=document.createElementNS(NS,'path');e.setAttribute('d',p.d);e.setAttribute('aria-label',p.n);
-  e.addEventListener('click',()=>{on.has(p.id)?on.delete(p.id):on.add(p.id);update(p)});svg.appendChild(e);els[p.id]=e});
+  e.addEventListener('click',()=>{if(viewing&&!adopt())return;on.has(p.id)?on.delete(p.id):on.add(p.id);update(p)});svg.appendChild(e);els[p.id]=e});
 const hashOf=()=>(mode==='shochu'?'s.':'')+enc();
 function postURL(){const t=`${L[mode].name}の都道府県制覇、いま ${on.size}/47県。\n${L[mode].tag}\n`;
   return 'https://twitter.com/intent/tweet?text='+encodeURIComponent(t)+'&url='+encodeURIComponent(location.origin+location.pathname+'#'+hashOf())}
-function setMode(m){mode=m;localStorage.setItem('sakemap.mode',m);on=dec(localStorage.getItem(L[m].key)||'');document.getElementById('note').innerHTML='&nbsp;';update()}
+function adopt(){if(!confirm(`この地図（${on.size}県）を自分の記録にしますか？\nいまの記録は置き換わります。`))return false;viewing=false;return true}
+function mine(){viewing=false;on=dec(localStorage.getItem(L[mode].key)||'');document.getElementById('note').innerHTML='&nbsp;';update()}
+function setMode(m){viewing=false;mode=m;localStorage.setItem('sakemap.mode',m);on=dec(localStorage.getItem(L[m].key)||'');document.getElementById('note').innerHTML='&nbsp;';update()}
 document.getElementById('kind').onclick=e=>{const k=e.target.dataset.k;if(k&&k!==mode)setMode(k)};
 document.getElementById('title').onclick=()=>setMode(mode==='sake'?'shochu':'sake');
 function update(p){
@@ -119,13 +129,15 @@ function update(p){
   document.getElementById('n').textContent=on.size;
   document.body.classList.toggle('shochu',mode==='shochu');document.getElementById('title').textContent=`${L[mode].name} 都道府県制覇マップ`;document.title=`${L[mode].name} 都道府県制覇マップ｜さけマップ`;
   document.querySelectorAll('#kind button').forEach(b=>b.classList.toggle('on',b.dataset.k===mode));
-  history.replaceState(null,'',on.size?'#'+hashOf():location.pathname); localStorage.setItem(L[mode].key,enc());
+  history.replaceState(null,'',on.size?'#'+hashOf():location.pathname); if(!viewing)localStorage.setItem(L[mode].key,enc());
   document.getElementById('post').href=postURL();
   if(p)document.getElementById('note').innerHTML=on.has(p.id)?`<b>${p.n}</b>　制覇${mode==='sake'?`。この県の銘柄は ${p.c} 種類`:''}`:`<b>${p.n}</b>　まだ`;
+  else if(viewing)document.getElementById('note').innerHTML='送られてきた地図です。<button type="button" id="mine" style="font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">自分の地図に戻る</button>';
   else if(on.size===47)document.getElementById('note').innerHTML='<b>全県制覇</b>';
 }
 update();
-document.getElementById('reset').onclick=()=>{if(confirm('塗った県をすべて消しますか？')){on.clear();update();document.getElementById('note').innerHTML='&nbsp;'}};
+document.getElementById('note').addEventListener('click',e=>{if(e.target.id==='mine')mine()});
+document.getElementById('reset').onclick=()=>{if(viewing){mine();return}if(confirm('塗った県をすべて消しますか？')){on.clear();update();document.getElementById('note').innerHTML='&nbsp;'}};
 document.getElementById('close').onclick=()=>document.getElementById('preview').style.display='none';
 
 // 1080×1350（4:5）の画像を作る。アプリの共有画像と同じ組み方

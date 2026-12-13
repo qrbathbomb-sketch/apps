@@ -47,6 +47,9 @@ footer{margin-top:28px;font-size:12px;color:var(--dim)}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "古着のサイズ判定", "url": "https://takokurage.jp/clozee/size/", "applicationCategory": "LifestyleApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "description": "出品文を貼るだけで、肩幅・身幅・着丈を読み取り、手持ちの1着とのcm差を出す。"}</script>
 <link rel="canonical" href="https://takokurage.jp/clozee/size/">
+<meta property="og:url" content="https://takokurage.jp/clozee/size/">
+<meta property="og:site_name" content="たこくらげ">
+<meta property="og:type" content="website">
 </head>
 <body>
 <main>
@@ -100,6 +103,7 @@ const W={肩幅:3,身幅:2,着丈:1,袖丈:1,ウエスト:3,股上:1,股下:2,�
 let kind=localStorage.getItem('cz.kind')||'top';
 const base=JSON.parse(localStorage.getItem('cz.base')||'{}');
 let item={};
+let auto=new Set(),manual=new Set();
 const $=id=>document.getElementById(id);
 
 function parse(text){
@@ -128,7 +132,7 @@ function render(){
   $('rows').querySelectorAll('input').forEach(e=>e.addEventListener('input',()=>{
     const n=e.closest('tr').dataset.n,v=e.value===''?undefined:parseFloat(e.value.replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)));
     if(e.dataset.t==='b'){base[kind]=base[kind]||{};if(v===undefined||isNaN(v))delete base[kind][n];else base[kind][n]=v;localStorage.setItem('cz.base',JSON.stringify(base))}
-    else{if(v===undefined||isNaN(v))delete item[n];else item[n]=v}
+    else{auto.delete(n);manual.add(n);if(v===undefined||isNaN(v))delete item[n];else item[n]=v}
     judge()}));
   judge();
 }
@@ -151,11 +155,11 @@ function judge(){
   s.innerHTML=`<b>${head}</b><br>${big.length?big.join('、')+'。':'すべての項目が、基準の1着との差2cm以内です。'}`;
 }
 $('paste').addEventListener('input',e=>{
-  const p=parse(e.target.value);item={...item,...p};
+  const p=parse(e.target.value);for(const k of auto)delete item[k];auto=new Set(Object.keys(p).filter(k=>!manual.has(k)));for(const k of auto)item[k]=p[k];
   const keys=Object.keys(p);$('parsed').textContent=keys.length?'読み取り：'+keys.map(k=>`${k} ${p[k]}cm`).join('、'):(e.target.value?'数字を読み取れませんでした。表に直接入力してください。':'');
   render();
 });
-$('seg').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;kind=k;localStorage.setItem('cz.kind',k);item={};$('paste').value='';$('parsed').textContent='';render()});
+$('seg').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;kind=k;localStorage.setItem('cz.kind',k);item={};auto=new Set();manual=new Set();$('paste').value='';$('parsed').textContent='';render()});
 render();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "97ae6a71f15a4e1186e281ed5e542213"}'></script><!-- End Cloudflare Web Analytics -->
