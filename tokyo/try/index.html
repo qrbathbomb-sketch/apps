@@ -178,7 +178,7 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
 
   <div class="top">
     <div class="trial">
-      <a href="../../">← アプリ一覧</a>
+      <a href="../">← TOKYO PULSEについて</a>
       <span>ブラウザ版のお試し</span>
       <a class="store" href="https://apps.apple.com/jp/app/id6804466719">App Storeで見る</a>
     </div>
@@ -385,6 +385,7 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
   }
 
   /* ---- 状態 ---- */
+  var touched = false;
   var all = [], st = {day:today(), period:clock() >= 18 ? 'night' : 'day', cat:null, sel:null};
   var pool = [], deck = [], clusters = [];
 
@@ -525,27 +526,27 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
   function render(){ compute(); renderRail(); renderTabs(); renderCards(); renderPins(); }
 
   /* ---- 操作 ---- */
-  $('rail').addEventListener('click', function(ev){
+  $('rail').addEventListener('click', function(ev){ touched = true;
     var b = ev.target.closest('button'); if (!b) return;
     var c = b.dataset.c || null; st.cat = st.cat === c ? null : c; st.sel = null; render();
   });
-  $('tabs').addEventListener('click', function(ev){
+  $('tabs').addEventListener('click', function(ev){ touched = true;
     var b = ev.target.closest('button'); if (!b) return; st.period = b.dataset.p; st.sel = null; render(); $('cards').scrollLeft = 0;
   });
-  $('dates').addEventListener('click', function(ev){
+  $('dates').addEventListener('click', function(ev){ touched = true;
     var b = ev.target.closest('button'); if (!b) return;
     st.day = +b.dataset.d; st.sel = null;
     renderDates(); render(); $('cards').scrollLeft = 0;
   });
   $('cal').innerHTML = icon('calendar-month-outline');
   $('cal').addEventListener('click', function(){ appSheet('カレンダーから先の日付を選ぶのは、アプリでできます。'); });
-  $('cards').addEventListener('click', function(ev){
+  $('cards').addEventListener('click', function(ev){ touched = true;
     var b = ev.target.closest('.card'); if (!b) return;
     var e = byId(b.dataset.id); if (!e) return;
     if (ev.target.closest('.bm')){ appSheet('気になるイベントの保存は、アプリでできます。'); return; }
     if (st.sel === e.id) detail(e); else { st.sel = e.id; renderCards(); renderPins(); }
   });
-  $('pins').addEventListener('click', function(ev){
+  $('pins').addEventListener('click', function(ev){ touched = true;
     var b = ev.target.closest('.pin'); if (!b || moved) return;
     if (window.SFX) SFX.tap();
     var c = clusters[+b.dataset.i]; if (!c) return;
@@ -680,8 +681,22 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
           return '<li style="padding:2px 0">' + name + lic + '</li>';
         }).join('') + '</ul>' : '') + '</div>';
     $('status').hidden = true;
-    var keep = st.sel; render(); if (keep && byId(keep)){ st.sel = keep; renderCards(); renderPins(); }
+    var keep = st.sel; pickStart(); render(); if (keep && byId(keep)){ st.sel = keep; renderCards(); renderPins(); }
     return true;
+  }
+  /* まだ操作していないうちは、今の時間帯が空なら（深夜など）、イベントのある時間帯か明日を出す */
+  function pickStart(){
+    if (touched) return;
+    var t = today();
+    st.day = t; st.period = clock() >= 18 ? 'night' : 'day'; renderDates();
+    compute(); if (deck.length) return;
+    var d0 = st.day, p0 = st.period;
+    var tries = [[d0, p0 === 'day' ? 'night' : 'day'], [t + 1, 'day'], [t + 1, 'night']];
+    for (var i = 0; i < tries.length; i++){
+      st.day = tries[i][0]; st.period = tries[i][1]; compute();
+      if (deck.length){ renderDates(); return; }
+    }
+    st.day = d0; st.period = p0;
   }
   var hasSnap = false;
   /* 写しの中身がすべて終わっていたら、写しが無いものとして扱う */
